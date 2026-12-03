@@ -1,0 +1,4061 @@
+<!DOCTYPE html>
+<html lang="en">
+<<link rel="manifest" href="manifest.json">
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#4f46e5">
+<title>StudyPilot AI — Complete Academic Studio</title>
+<!-- Custom SVG Brand Favicon -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M8 11c2.7-1.3 5.5-1.3 8 0 2.5-1.3 5.3-1.3 8 0v11.5c-2.7-1.3-5.5-1.3-8 0-2.5-1.3-5.3-1.3-8 0V11z' fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linejoin='round'/%3E%3Cpath d='M16 11v11.5' stroke='%23ffffff' stroke-width='2.1'/%3E%3Ccircle cx='24' cy='8' r='3.5' fill='%23f59e0b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fafafa;
+    --sidebar: #ffffff;
+    --card: #ffffff;
+    --subtle: #f4f4f5;
+    --subtle-hover: #e4e4e7;
+    --ink: #09090b;
+    --ink-soft: #3f3f46;
+    --mute: #71717a;
+    --line: #e4e4e7;
+    --accent: #4f46e5;
+    --accent-hover: #4338ca;
+    --accent-soft: #eef2ff;
+    --emerald: #059669;
+    --emerald-soft: #ecfdf5;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --rose: #e11d48;
+    --rose-soft: #fff1f2;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+    --shadow-md: 0 8px 24px -4px rgba(0, 0, 0, 0.07);
+    --shadow-pop: 0 20px 44px -8px rgba(0, 0, 0, 0.16);
+    --radius: 14px;
+    --sidebar-w: 258px;
+    --sidebar-w-collapsed: 74px;
+  }
+
+  [data-theme="dark"] {
+    --bg: #09090b;
+    --sidebar: #111114;
+    --card: #141418;
+    --subtle: #1f1f24;
+    --subtle-hover: #27272d;
+    --ink: #fafafa;
+    --ink-soft: #d4d4d8;
+    --mute: #a1a1aa;
+    --line: #27272a;
+    --accent: #6366f1;
+    --accent-hover: #818cf8;
+    --accent-soft: rgba(99, 102, 241, 0.15);
+    --emerald: #10b981;
+    --emerald-soft: rgba(16, 185, 129, 0.14);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.14);
+    --rose: #f43f5e;
+    --rose-soft: rgba(244, 63, 94, 0.14);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+    --shadow-md: 0 10px 28px -4px rgba(0, 0, 0, 0.55);
+    --shadow-pop: 0 22px 48px -8px rgba(0, 0, 0, 0.8);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 15px/1.6 'Inter', system-ui, -apple-system, sans-serif;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, .display {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+  }
+
+  .mono {
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  button, input, select, textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Layout Shell */
+  .app-shell {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* Collapsible Left Sidebar */
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--sidebar-w);
+    background: var(--sidebar);
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18px 14px;
+    z-index: 40;
+    transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .sidebar.collapsed {
+    width: var(--sidebar-w-collapsed);
+    padding: 18px 10px;
+  }
+
+  .sidebar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 6px 18px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 16px;
+  }
+
+  .sidebar.collapsed .sidebar-top {
+    justify-content: center;
+    padding: 2px 0 18px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .brand-svg {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+  }
+
+  .brand-text {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 17.5px;
+    letter-spacing: -0.03em;
+  }
+
+  .sidebar.collapsed .brand-text,
+  .sidebar.collapsed .cat-label,
+  .sidebar.collapsed .nav-label,
+  .sidebar.collapsed .sidebar-plan-card {
+    display: none;
+  }
+
+  .collapse-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--mute);
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.15s, color 0.15s;
+  }
+
+  .collapse-btn:hover {
+    background: var(--subtle);
+    color: var(--ink);
+  }
+
+  .sidebar.collapsed .collapse-btn {
+    display: none;
+  }
+
+  .nav-scroll {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .cat-group {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .cat-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--mute);
+    padding: 0 10px 6px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--ink-soft);
+    padding: 9px 11px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    white-space: nowrap;
+    transition: background-color 0.15s, color 0.15s;
+  }
+
+  .sidebar.collapsed .nav-item {
+    justify-content: center;
+    padding: 11px 0;
+  }
+
+  .nav-item:hover {
+    background: var(--subtle);
+    color: var(--ink);
+  }
+
+  .nav-item.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .nav-ico {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    opacity: 0.85;
+  }
+
+  .sidebar-plan-card {
+    background: var(--subtle);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 13px;
+    margin-top: 14px;
+  }
+
+  /* Main Area Wrapper */
+  .main-wrapper {
+    flex: 1;
+    margin-left: var(--sidebar-w);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    transition: margin-left 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .main-wrapper.sidebar-collapsed {
+    margin-left: var(--sidebar-w-collapsed);
+  }
+
+  /* Minimalist Top Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    height: 62px;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .mobile-menu-btn {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    width: 36px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .expand-desktop-btn {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    width: 34px;
+    height: 34px;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--mute);
+  }
+
+  .main-wrapper.sidebar-collapsed .expand-desktop-btn {
+    display: flex;
+  }
+
+  .breadcrumb {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+  }
+
+  .sync-badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: var(--subtle);
+    color: var(--mute);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .sync-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--mute);
+  }
+
+  .sync-dot.cloud {
+    background: var(--emerald);
+  }
+
+  .quota-pill {
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 99px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+
+  .quota-pill:hover {
+    border-color: var(--accent);
+  }
+
+  .quota-pill.pro {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: transparent;
+  }
+
+  /* Profile / Action Icon Trigger Button */
+  .icon-menu-trigger {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 13.5px;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+
+  .icon-menu-trigger.signed-in {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .icon-menu-trigger:hover {
+    border-color: var(--accent);
+  }
+
+  /* Top-Right Floating Popover Menu */
+  .popover-menu {
+    position: absolute;
+    top: 48px;
+    right: 0;
+    width: 280px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow-pop);
+    padding: 8px;
+    z-index: 50;
+    display: none;
+    transform-origin: top right;
+    animation: popIn 0.14s ease-out;
+  }
+
+  .popover-menu.open {
+    display: block;
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.96) translateY(-4px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .pop-header {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 6px;
+  }
+
+  .pop-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    padding: 9px 12px;
+    border-radius: 9px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 0.12s, color 0.12s;
+  }
+
+  .pop-item:hover {
+    background: var(--subtle);
+    color: var(--ink);
+  }
+
+  .pop-item.accent {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .pop-item.danger {
+    color: var(--rose);
+  }
+
+  .pop-item.danger:hover {
+    background: var(--rose-soft);
+  }
+
+  .pop-divider {
+    height: 1px;
+    background: var(--line);
+    margin: 6px 0;
+  }
+
+  /* Centered Content Canvas */
+  .canvas {
+    max-width: 940px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 36px 28px 80px;
+  }
+
+  .page-header {
+    margin-bottom: 28px;
+  }
+
+  .page-header h1 {
+    font-size: clamp(24px, 3vw, 30px);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .page-desc {
+    color: var(--mute);
+    font-size: 15px;
+  }
+
+  .surface-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 26px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .surface-card + .surface-card {
+    margin-top: 22px;
+  }
+
+  /* Grids */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+
+  @media (max-width: 820px) {
+    .sidebar {
+      transform: translateX(-100%);
+      width: var(--sidebar-w) !important;
+      padding: 18px 14px !important;
+    }
+    .sidebar.mobile-open {
+      transform: translateX(0);
+    }
+    .sidebar.collapsed .brand-text,
+    .sidebar.collapsed .cat-label,
+    .sidebar.collapsed .nav-label,
+    .sidebar.collapsed .sidebar-plan-card {
+      display: block;
+    }
+    .sidebar.collapsed .nav-item {
+      justify-content: flex-start;
+      padding: 9px 11px;
+    }
+    .main-wrapper,
+    .main-wrapper.sidebar-collapsed {
+      margin-left: 0;
+    }
+    .mobile-menu-btn {
+      display: flex;
+    }
+    .expand-desktop-btn {
+      display: none !important;
+    }
+    .topbar {
+      padding: 0 18px;
+    }
+    .canvas {
+      padding: 26px 18px 72px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .stats-row, .grid-2, .grid-3 {
+      grid-template-columns: 1fr;
+    }
+    .sync-badge span {
+      display: none;
+    }
+  }
+
+  /* Form Elements */
+  .field-group {
+    margin-bottom: 18px;
+  }
+
+  .field-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+  }
+
+  input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="number"], select, textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 14.5px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+    outline: 0;
+  }
+
+  textarea.note-area {
+    min-height: 200px;
+    resize: vertical;
+    line-height: 1.65;
+  }
+
+  /* Buttons */
+  .btn {
+    background: var(--accent);
+    color: #fff;
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: background-color 0.15s, transform 0.1s;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--accent-hover);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .btn.secondary {
+    background: var(--card);
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+
+  .btn.secondary:hover:not(:disabled) {
+    background: var(--subtle);
+  }
+
+  .btn.emerald {
+    background: var(--emerald);
+    color: #fff;
+  }
+
+  .btn.emerald:hover:not(:disabled) {
+    filter: brightness(0.95);
+  }
+
+  .btn.rose {
+    background: var(--rose);
+    color: #fff;
+  }
+
+  .btn.amber {
+    background: var(--amber);
+    color: #fff;
+  }
+
+  .btn.sm {
+    padding: 7px 12px;
+    font-size: 13px;
+    border-radius: 8px;
+  }
+
+  .btn.full {
+    width: 100%;
+    padding: 13px 20px;
+    font-size: 14.5px;
+  }
+
+  /* Dropzone */
+  .dropzone {
+    border: 1.5px dashed var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+    padding: 22px;
+    text-align: center;
+    margin-bottom: 16px;
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+
+  .dropzone.drag {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .chip-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 600;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  /* Formatted Notes Output */
+  .markdown-body {
+    line-height: 1.75;
+    font-size: 15px;
+  }
+
+  .markdown-body h2 {
+    font-size: 18.5px;
+    margin: 20px 0 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .markdown-body h2:first-child {
+    margin-top: 0;
+  }
+
+  .markdown-body h3 {
+    font-size: 16px;
+    margin: 14px 0 6px;
+  }
+
+  .markdown-body ul {
+    padding-left: 20px;
+    margin: 8px 0;
+  }
+
+  .markdown-body li {
+    margin-bottom: 6px;
+  }
+
+  .markdown-body code {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--subtle);
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-size: 13px;
+  }
+
+  /* Mistake Audit Cards */
+  .audit-item {
+    border: 1px solid var(--line);
+    border-left: 3.5px solid var(--rose);
+    border-radius: 11px;
+    padding: 16px;
+    background: var(--bg);
+    margin-bottom: 12px;
+  }
+
+  .audit-item.grammar {
+    border-left-color: var(--amber);
+  }
+
+  .audit-item.fixed {
+    border-left-color: var(--emerald);
+    opacity: 0.72;
+  }
+
+  .diff-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 10px 0;
+    font-size: 13.5px;
+  }
+
+  @media (max-width: 640px) {
+    .diff-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .diff-bad {
+    background: var(--rose-soft);
+    padding: 9px 12px;
+    border-radius: 8px;
+  }
+
+  .diff-good {
+    background: var(--emerald-soft);
+    padding: 9px 12px;
+    border-radius: 8px;
+  }
+
+  /* Segmented Control Tabs */
+  .seg-tabs {
+    display: inline-flex;
+    background: var(--subtle);
+    padding: 4px;
+    border-radius: 11px;
+    border: 1px solid var(--line);
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+
+  .seg-btn {
+    border: 0;
+    background: transparent;
+    padding: 7px 13px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--mute);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .seg-btn.active {
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* MCQ Options */
+  .mcq-choice {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    text-align: left;
+    background: var(--bg);
+    border: 1.5px solid var(--line);
+    border-radius: 11px;
+    padding: 13px 16px;
+    margin: 9px 0;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.14s, background-color 0.14s;
+  }
+
+  .mcq-choice:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .mcq-choice.correct {
+    border-color: var(--emerald);
+    background: var(--emerald-soft);
+  }
+
+  .mcq-choice.wrong {
+    border-color: var(--rose);
+    background: var(--rose-soft);
+  }
+
+  .choice-key {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* 3D Flashcards */
+  .fc-wrap {
+    perspective: 1100px;
+    margin: 16px 0;
+  }
+
+  .fc-card {
+    position: relative;
+    height: 260px;
+    transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer;
+  }
+
+  .fc-card.flipped {
+    transform: rotateY(180deg);
+  }
+
+  .fc-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 32px 26px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: clamp(17px, 2.2vw, 20px);
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+    overflow-y: auto;
+  }
+
+  .fc-face.back {
+    transform: rotateY(180deg);
+    background: var(--accent);
+    color: #fff;
+    border: 0;
+  }
+
+  .fc-hint {
+    position: absolute;
+    top: 14px;
+    left: 18px;
+    font-size: 11.5px;
+    font-weight: 600;
+    opacity: 0.65;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .mastery-pill {
+    position: absolute;
+    top: 13px;
+    right: 16px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 99px;
+    background: var(--subtle);
+    color: var(--mute);
+  }
+
+  .mastery-pill.mastered {
+    background: var(--emerald-soft);
+    color: var(--emerald);
+  }
+
+  /* Podcast Transcript Lines */
+  .pod-line {
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+
+  .pod-line.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .pod-speaker {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 3px;
+  }
+
+  /* Image Occlusion Stage */
+  .occ-stage {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--bg);
+    user-select: none;
+    touch-action: none;
+  }
+
+  .occ-stage img {
+    display: block;
+    max-width: 100%;
+    max-height: 460px;
+    object-fit: contain;
+  }
+
+  .occ-box {
+    position: absolute;
+    border: 2px solid var(--accent);
+    background: rgba(79, 70, 229, 0.88);
+    color: #fff;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s, background-color 0.2s;
+  }
+
+  .occ-box.revealed {
+    background: rgba(5, 150, 105, 0.22);
+    border-color: var(--emerald);
+    color: var(--ink);
+  }
+
+  /* Pricing Plan Cards */
+  .plan-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .plan-card.featured {
+    border: 2px solid var(--accent);
+    box-shadow: var(--shadow-md);
+  }
+
+  .plan-list {
+    list-style: none;
+    padding: 0;
+    margin: 20px 0 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    font-size: 14.5px;
+    color: var(--ink-soft);
+  }
+
+  .plan-list li {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  /* Auth Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(4px);
+    z-index: 65;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-box {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    width: 100%;
+    max-width: 410px;
+    padding: 28px;
+    box-shadow: var(--shadow-pop);
+    animation: popIn 0.16s ease-out;
+  }
+
+  /* Mobile Backdrop & Toast */
+  .mobile-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 35;
+    display: none;
+  }
+
+  .mobile-backdrop.open {
+    display: block;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%) translateY(10px);
+    background: var(--ink);
+    color: var(--bg);
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 75;
+    box-shadow: var(--shadow-pop);
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+
+  @media print {
+    .sidebar, .topbar, .seg-tabs, .noprint { display: none !important; }
+    .main-wrapper { margin-left: 0 !important; }
+    .canvas { padding: 0; max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="mobile-backdrop noprint" id="mobileBackdrop" onclick="closeMobileSidebar()"></div>
+
+  <!-- Left Collapsible Categorized Sidebar -->
+  <aside class="sidebar noprint" id="sidebar" aria-label="Primary Navigation">
+    <div>
+      <div class="sidebar-top">
+        <div class="brand" onclick="navigate('dashboard')" role="button" tabindex="0">
+          <!-- Custom SVG Brand Mark -->
+          <svg class="brand-svg" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="9" fill="#4f46e5"/>
+            <path d="M8 11c2.7-1.3 5.5-1.3 8 0 2.5-1.3 5.3-1.3 8 0v11.5c-2.7-1.3-5.5-1.3-8 0-2.5-1.3-5.3-1.3-8 0V11z" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M16 11v11.5" stroke="#ffffff" stroke-width="2"/>
+            <circle cx="24" cy="8" r="3.5" fill="#f59e0b"/>
+          </svg>
+          <span class="brand-text">StudyPilot AI</span>
+        </div>
+        <button class="collapse-btn" onclick="toggleSidebarCollapse()" title="Collapse sidebar" aria-label="Collapse sidebar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+        </button>
+      </div>
+
+      <nav class="nav-scroll">
+        <!-- Category 1: WORKSPACE -->
+        <div class="cat-group">
+          <div class="cat-label">Workspace</div>
+          <button class="nav-item active" id="nav-dashboard" onclick="navigate('dashboard')">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            <span class="nav-label">Dashboard</span>
+          </button>
+          <button class="nav-item" id="nav-writer" onclick="navigate('writer')">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <span class="nav-label">AI Note Writer</span>
+          </button>
+          <button class="nav-item" id="nav-checker" onclick="navigate('checker')">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span class="nav-label">Notes Checker</span>
+          </button>
+          <button class="nav-item" id="nav-lab" onclick="navigate('lab')">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <span class="nav-label">MCQ &amp; Study Lab</span>
+          </button>
+        </div>
+
+        <!-- Category 2: UTILITIES -->
+        <div class="cat-group">
+          <div class="cat-label">Utilities</div>
+          <button class="nav-item" id="nav-tools" onclick="navigate('tools')">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span class="nav-label">Study Tools</span>
+          </button>
+        </div>
+
+        <!-- Category 3: ACCOUNT & BILLING -->
+        <div class="cat-group">
+          <div class="cat-label">Account &amp; Billing</div>
+          <button class="nav-item" id="nav-pricing" onclick="navigate('pricing')">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span class="nav-label">Pricing Plans</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Bottom Plan Summary Card in Sidebar -->
+    <div class="sidebar-plan-card" id="sidebarPlanCard"></div>
+  </aside>
+
+  <!-- Main Content Wrapper -->
+  <div class="main-wrapper" id="mainWrapper">
+    <!-- Minimalist Top Header -->
+    <header class="topbar noprint">
+      <div class="topbar-left">
+        <button class="mobile-menu-btn" onclick="openMobileSidebar()" aria-label="Open menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <button class="expand-desktop-btn" onclick="toggleSidebarCollapse()" title="Expand sidebar" aria-label="Expand sidebar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+        </button>
+        <span class="breadcrumb" id="topBreadcrumb">Dashboard</span>
+      </div>
+
+      <div class="topbar-right">
+        <div class="sync-badge" id="syncBadge" title="Storage status">
+          <i class="sync-dot" id="syncDot"></i>
+          <span id="syncText">Guest Mode</span>
+        </div>
+
+        <button class="quota-pill" id="topQuotaPill" onclick="navigate('pricing')"></button>
+
+        <!-- Profile / Account Icon Trigger -->
+        <button class="icon-menu-trigger" id="profileMenuBtn" onclick="togglePopoverMenu(event)" aria-label="Account and Options Menu" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </button>
+
+        <!-- Floating Popover Dropdown Menu -->
+        <div class="popover-menu" id="profilePopover" role="menu">
+          <div class="pop-header">
+            <div style="font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="popAccountEmail">Guest Student</div>
+            <div style="font-size:12px;color:var(--mute);margin-top:2px" id="popStatsLine">Free Starter · 🔥 0d · ⭐ 0 XP</div>
+          </div>
+          <button class="pop-item accent" id="popAuthActionBtn" onclick="handleAuthMenuAction()">
+            <span id="popAuthActionLabel">Sign In / Cloud Sync</span>
+            <span>→</span>
+          </button>
+          <button class="pop-item" onclick="toggleTheme();closePopoverMenu()">
+            <span>Appearance</span>
+            <span class="mono" style="font-size:12px;color:var(--mute)" id="popThemeLabel">Light</span>
+          </button>
+          <button class="pop-item" onclick="navigate('pricing');closePopoverMenu()">
+            <span>Pricing Plans &amp; Upgrade</span>
+            <span>★</span>
+          </button>
+          <div class="pop-divider"></div>
+          <button class="pop-item" onclick="exportBackupJson();closePopoverMenu()">
+            <span>Export Backup (.JSON)</span>
+            <span>↓</span>
+          </button>
+          <label class="pop-item" style="cursor:pointer">
+            <span>Import Backup (.JSON)</span>
+            <span>↑</span>
+            <input type="file" accept=".json,application/json" hidden onchange="importBackupJson(this.files[0]);closePopoverMenu()">
+          </label>
+          <div class="pop-divider"></div>
+          <button class="pop-item danger" onclick="confirmClearData()">
+            <span>Clear All Local Data</span>
+            <span>✕</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Single Focused Page Canvas -->
+    <main class="canvas" id="canvas"></main>
+  </div>
+</div>
+
+<!-- Firebase Authentication Modal (Email/Password + Google Sign-In) -->
+<div class="modal-backdrop noprint" id="authModal" onclick="if(event.target===this)closeAuthModal()">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div style="display:flex;align-items:center;gap:9px">
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#4f46e5"/>
+          <path d="M8 11c2.7-1.3 5.5-1.3 8 0 2.5-1.3 5.3-1.3 8 0v11.5c-2.7-1.3-5.5-1.3-8 0-2.5-1.3-5.3-1.3-8 0V11z" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="24" cy="8" r="3.5" fill="#f59e0b"/>
+        </svg>
+        <h3 id="authModalTitle" style="font-size:18px">Sign In to StudyPilot</h3>
+      </div>
+      <button class="btn secondary sm" style="padding:4px 9px" onclick="closeAuthModal()" aria-label="Close modal">✕</button>
+    </div>
+    <p style="font-size:13.5px;color:var(--mute);margin-bottom:16px">Sync your study sets, exam planner, XP, and Pro status across all your devices.</p>
+
+    <button class="btn secondary full" id="googleSignInBtn" onclick="signInWithGoogle()" style="margin-bottom:14px">
+      <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/><path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 0 0 0 10.76l3.98-3.09z"/><path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+      Continue with Google
+    </button>
+
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;color:var(--mute);font-size:12px">
+      <div style="flex:1;height:1px;background:var(--line)"></div>
+      <span>OR EMAIL</span>
+      <div style="flex:1;height:1px;background:var(--line)"></div>
+    </div>
+
+    <div class="field-group" style="margin-bottom:12px">
+      <label class="field-label" for="authEmail">Email Address</label>
+      <input type="email" id="authEmail" placeholder="student@university.edu" autocomplete="email">
+    </div>
+    <div class="field-group" style="margin-bottom:16px">
+      <label class="field-label" for="authPass">Password (min 6 chars)</label>
+      <input type="password" id="authPass" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')submitEmailAuth(false)">
+    </div>
+
+    <div class="grid-2" style="gap:10px">
+      <button class="btn full" id="emailLoginBtn" onclick="submitEmailAuth(false)">Sign In</button>
+      <button class="btn secondary full" id="emailSignupBtn" onclick="submitEmailAuth(true)">Create Account</button>
+    </div>
+
+    <div id="authNotice" style="margin-top:12px;font-size:12.5px;color:var(--mute);text-align:center"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import {
+  getAuth,
+  signInWithCustomToken,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc
+} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+/* ===== CONFIGURATION ===== */
+const OWNER_WA = '92355638532';
+const PRO_KEYS = ['PRO-DEMO-2026'];
+const FREE_PER_DAY = 5;
+const PRO_PRICE = '$3 / month';
+const GEMINI_MODEL = 'gemini-3-flash-preview';
+const apiKey = ""; // Runtime-provided Gemini key; automatic offline fallback included
+/* ========================= */
+
+const STOP = new Set('a about above after again all also am an and any are as at be because been before being below between both but by can could did do does doing down during each few for from further had has have having he her here hers him his how i if in into is it its just me more most my no nor not now of off on once only or other our out over own same she should so some such than that the their them then there these they this those through to too under until up very was we were what when where which while who whom why will with would you your'.split(' '));
+
+let S;
+const blankState = () => ({
+  decks: [],
+  streak: 0,
+  last: '',
+  xp: 0,
+  gen: { d: '', n: 0 },
+  pro: false,
+  dark: window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches,
+  collapsed: false,
+  scratchpad: '',
+  examPlan: null
+});
+
+try {
+  S = Object.assign(blankState(), JSON.parse(localStorage.getItem('studypilot_complete_v2')) || {});
+} catch (e) {
+  S = blankState();
+}
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const today = () => new Date().toISOString().slice(0, 10);
+const yesterday = () => new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
+
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t.timer);
+  t.timer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+/* ---------- Firebase Auth & Firestore Cloud Sync ---------- */
+let fbApp = null, fbAuth = null, fbDb = null, currentUser = null;
+const appId = typeof __app_id !== 'undefined' ? __app_id : 'studypilot-ai';
+
+function getFirebaseConfig() {
+  if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+    try {
+      return typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+    } catch (e) {}
+  }
+  return null;
+}
+
+async function initFirebaseBackend() {
+  const cfg = getFirebaseConfig();
+  if (!cfg || !cfg.apiKey) {
+    applyChrome();
+    return;
+  }
+  try {
+    fbApp = initializeApp(cfg);
+    fbAuth = getAuth(fbApp);
+    fbDb = getFirestore(fbApp);
+
+    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+      await signInWithCustomToken(fbAuth, __initial_auth_token);
+    }
+
+    onAuthStateChanged(fbAuth, async (user) => {
+      currentUser = user && !user.isAnonymous ? user : null;
+      if (user) {
+        await pullStateFromCloud(user.uid);
+      }
+      applyChrome();
+      rerenderActiveRoute();
+    });
+  } catch (e) {
+    applyChrome();
+  }
+}
+
+async function syncStateToCloud() {
+  if (!fbDb || !fbAuth || !fbAuth.currentUser) return;
+  try {
+    const uid = fbAuth.currentUser.uid;
+    const ref = doc(fbDb, 'artifacts', appId, 'users', uid, 'profile', 'state');
+    await setDoc(ref, {
+      payload: JSON.stringify(S),
+      updatedAt: new Date().toISOString()
+    }, { merge: true });
+  } catch (e) {}
+}
+
+async function pullStateFromCloud(uid) {
+  if (!fbDb || !uid) return;
+  try {
+    const ref = doc(fbDb, 'artifacts', appId, 'users', uid, 'profile', 'state');
+    const snap = await getDoc(ref);
+    if (snap.exists() && snap.data().payload) {
+      const cloudData = JSON.parse(snap.data().payload);
+      S = Object.assign(blankState(), cloudData);
+      localStorage.setItem('studypilot_complete_v2', JSON.stringify(S));
+    }
+  } catch (e) {}
+}
+
+function save() {
+  try {
+    localStorage.setItem('studypilot_complete_v2', JSON.stringify(S));
+  } catch (e) {
+    toast('Local storage limit reached');
+  }
+  syncStateToCloud();
+}
+
+/* ---------- Auth Modal Handlers ---------- */
+function openAuthModal() {
+  closePopoverMenu();
+  $('authModal').classList.add('open');
+  $('authNotice').textContent = fbAuth
+    ? 'Connected to Firebase Authentication & Cloud Sync.'
+    : 'Guest mode active. Add Firebase config in code to enable live cloud login.';
+}
+
+function closeAuthModal() {
+  $('authModal').classList.remove('open');
+}
+
+async function signInWithGoogle() {
+  if (!fbAuth) {
+    toast('Configure Firebase keys to enable Google Sign-In');
+    return;
+  }
+  try {
+    const provider = new GoogleAuthProvider();
+    const cred = await signInWithPopup(fbAuth, provider);
+    currentUser = cred.user;
+    await pullStateFromCloud(currentUser.uid);
+    closeAuthModal();
+    applyChrome();
+    rerenderActiveRoute();
+    toast(`Signed in as ${currentUser.email || 'Scholar'}`);
+  } catch (err) {
+    $('authNotice').textContent = err.message || 'Google Sign-In failed';
+  }
+}
+
+async function submitEmailAuth(isSignUp) {
+  const email = ($('authEmail').value || '').trim();
+  const pass = $('authPass').value || '';
+  if (!email || pass.length < 6) {
+    $('authNotice').textContent = 'Enter a valid email and a password of at least 6 characters.';
+    return;
+  }
+  if (!fbAuth) {
+    toast('Configure Firebase keys to enable Email Auth');
+    return;
+  }
+  try {
+    const cred = isSignUp
+      ? await createUserWithEmailAndPassword(fbAuth, email, pass)
+      : await signInWithEmailAndPassword(fbAuth, email, pass);
+    currentUser = cred.user;
+    if (isSignUp) {
+      await syncStateToCloud();
+      toast('Account created & synced to cloud!');
+    } else {
+      await pullStateFromCloud(currentUser.uid);
+      toast('Welcome back! Cloud data synced.');
+    }
+    closeAuthModal();
+    applyChrome();
+    rerenderActiveRoute();
+  } catch (err) {
+    $('authNotice').textContent = err.message || 'Authentication error';
+  }
+}
+
+async function signOutUser() {
+  if (!fbAuth) return;
+  try {
+    await signOut(fbAuth);
+    currentUser = null;
+    closePopoverMenu();
+    applyChrome();
+    rerenderActiveRoute();
+    toast('Signed out (switched to Guest Mode)');
+  } catch (e) {
+    toast('Sign out failed');
+  }
+}
+
+function handleAuthMenuAction() {
+  if (currentUser) signOutUser();
+  else openAuthModal();
+}
+
+/* ---------- Theme, Sidebar & Popover Chrome ---------- */
+function applyChrome() {
+  document.documentElement.setAttribute('data-theme', S.dark ? 'dark' : 'light');
+  $('sidebar').classList.toggle('collapsed', !!S.collapsed);
+  $('mainWrapper').classList.toggle('sidebar-collapsed', !!S.collapsed);
+
+  const activeStreak = (S.last === today() || S.last === yesterday()) ? S.streak : 0;
+
+  const dot = $('syncDot'), stxt = $('syncText');
+  if (currentUser) {
+    dot.classList.add('cloud');
+    stxt.textContent = 'Cloud Synced';
+  } else {
+    dot.classList.remove('cloud');
+    stxt.textContent = 'Guest Mode';
+  }
+
+  const pill = $('topQuotaPill');
+  if (S.pro) {
+    pill.textContent = 'Pro Active ✓';
+    pill.classList.add('pro');
+  } else {
+    const left = Math.max(0, FREE_PER_DAY - (S.gen.d === today() ? S.gen.n : 0));
+    pill.textContent = `${left} free left`;
+    pill.classList.remove('pro');
+  }
+
+  const trig = $('profileMenuBtn');
+  if (currentUser) {
+    const initial = (currentUser.email || currentUser.displayName || 'U')[0].toUpperCase();
+    trig.classList.add('signed-in');
+    trig.textContent = initial;
+    $('popAccountEmail').textContent = currentUser.email || currentUser.displayName || 'Signed In Student';
+    $('popAuthActionLabel').textContent = 'Sign Out';
+  } else {
+    trig.classList.remove('signed-in');
+    trig.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
+    $('popAccountEmail').textContent = 'Guest Student';
+    $('popAuthActionLabel').textContent = 'Sign In / Cloud Sync';
+  }
+
+  $('popStatsLine').textContent = `${S.pro ? 'Pro Scholar' : 'Free Starter'} · 🔥 ${activeStreak}d · ⭐ ${S.xp} XP`;
+  $('popThemeLabel').textContent = S.dark ? 'Dark' : 'Light';
+
+  $('sidebarPlanCard').innerHTML = S.pro
+    ? `<div style="font-size:13px;font-weight:700;color:var(--accent)">Pro Scholar Active ✓</div>
+       <div style="font-size:12px;color:var(--mute);margin-top:2px">Unlimited AI generations</div>`
+    : `<div style="font-size:13px;font-weight:700">Free Starter</div>
+       <div style="font-size:12px;color:var(--mute);margin:2px 0 10px">${Math.max(0, FREE_PER_DAY - (S.gen.d === today() ? S.gen.n : 0))} of ${FREE_PER_DAY} daily uses left</div>
+       <button class="btn sm full" onclick="navigate('pricing')">Upgrade to Pro</button>`;
+}
+
+function toggleTheme() {
+  S.dark = !S.dark;
+  save();
+  applyChrome();
+}
+
+function toggleSidebarCollapse() {
+  S.collapsed = !S.collapsed;
+  save();
+  applyChrome();
+}
+
+function openMobileSidebar() {
+  $('sidebar').classList.add('mobile-open');
+  $('mobileBackdrop').classList.add('open');
+}
+
+function closeMobileSidebar() {
+  $('sidebar').classList.remove('mobile-open');
+  $('mobileBackdrop').classList.remove('open');
+}
+
+function togglePopoverMenu(e) {
+  e.stopPropagation();
+  const pop = $('profilePopover');
+  const open = pop.classList.toggle('open');
+  $('profileMenuBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+
+function closePopoverMenu() {
+  $('profilePopover').classList.remove('open');
+  $('profileMenuBtn').setAttribute('aria-expanded', 'false');
+}
+
+document.addEventListener('click', e => {
+  if (!$('profilePopover').contains(e.target) && e.target !== $('profileMenuBtn')) {
+    closePopoverMenu();
+  }
+});
+
+function reward(xp) {
+  S.xp += xp;
+  const t = today(), y = yesterday();
+  if (S.last !== t) {
+    S.streak = S.last === y ? S.streak + 1 : 1;
+    S.last = t;
+    toast(`🔥 ${S.streak}-day streak! +${xp} XP`);
+  } else {
+    toast(`+${xp} XP`);
+  }
+  save();
+  applyChrome();
+}
+
+function canUseAi() {
+  if (S.pro) return true;
+  if (S.gen.d === today() && S.gen.n >= FREE_PER_DAY) {
+    toast('Daily free limit reached — upgrade to Pro for unlimited access');
+    navigate('pricing');
+    return false;
+  }
+  return true;
+}
+
+function recordAiUse() {
+  S.gen = { d: today(), n: (S.gen.d === today() ? S.gen.n : 0) + 1 };
+  save();
+  applyChrome();
+}
+
+/* ---------- Gemini API Helper with Exponential Backoff ---------- */
+async function callGemini({ prompt, systemInstruction = '', schema = null, images = [] }) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+  const parts = [{ text: prompt }];
+  images.forEach(img => {
+    parts.push({
+      inlineData: {
+        mimeType: img.mimeType || 'image/jpeg',
+        data: img.base64
+      }
+    });
+  });
+
+  const payload = { contents: [{ role: 'user', parts }] };
+  if (systemInstruction) payload.systemInstruction = { parts: [{ text: systemInstruction }] };
+  if (schema) {
+    payload.generationConfig = {
+      responseMimeType: 'application/json',
+      responseSchema: schema
+    };
+  }
+
+  const delays = [1000, 2000, 4000];
+  for (let i = 0; i <= delays.length; i++) {
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      const txt = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!txt) throw new Error('Empty AI response');
+      return schema ? JSON.parse(txt) : txt;
+    } catch (err) {
+      if (i === delays.length) throw err;
+      await new Promise(r => setTimeout(r, delays[i]));
+    }
+  }
+}
+
+/* ---------- Markdown Renderer ---------- */
+function renderMarkdown(md) {
+  const lines = String(md || '').split('\n');
+  let html = '', inList = false;
+  const fmt = s => esc(s)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>');
+
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) {
+      if (inList) { html += '</ul>'; inList = false; }
+      continue;
+    }
+    if (line.startsWith('### ')) {
+      if (inList) { html += '</ul>'; inList = false; }
+      html += `<h3>${fmt(line.slice(4))}</h3>`;
+    } else if (line.startsWith('## ') || line.startsWith('# ')) {
+      if (inList) { html += '</ul>'; inList = false; }
+      html += `<h2>${fmt(line.replace(/^#+\s+/, ''))}</h2>`;
+    } else if (/^[-*•]\s+/.test(line) || /^\d+\.\s+/.test(line)) {
+      if (!inList) { html += '<ul>'; inList = true; }
+      html += `<li>${fmt(line.replace(/^([-*•]|\d+\.)\s+/, ''))}</li>`;
+    } else {
+      if (inList) { html += '</ul>'; inList = false; }
+      html += `<p style="margin-bottom:8px">${fmt(line)}</p>`;
+    }
+  }
+  if (inList) html += '</ul>';
+  return html;
+}
+
+/* ---------- Router & Application State ---------- */
+let currentRoute = 'dashboard';
+let writerMode = 'topic'; // 'topic' | 'lecture'
+let writerData = {
+  topic: '',
+  level: 'College / University',
+  format: 'Structured Exam Notes',
+  lang: 'English',
+  result: '',
+  transcript: '',
+  lectureTitle: ''
+};
+let checkerData = { text: '', images: [], files: [], report: null };
+let activeDeck = null;
+let labTab = 'mcq'; // 'mcq' | 'summary' | 'cards' | 'cloze' | 'podcast' | 'feynman' | 'map' | 'occlusion'
+
+const ROUTE_TITLES = {
+  dashboard: 'Dashboard',
+  writer: 'AI Note Writer',
+  checker: 'Notes Checker',
+  lab: 'MCQ & Study Lab',
+  tools: 'Study Tools',
+  pricing: 'Pricing Plans'
+};
+
+function stopAllTimersAndAudio() {
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  isSpeakingTts = false;
+  stopPodcastPlayback();
+  stopMcqTimer();
+  stopLectureMic();
+  stopFeynmanMic();
+}
+
+function rerenderActiveRoute() {
+  if (currentRoute === 'dashboard') renderDashboard();
+  else if (currentRoute === 'writer') renderWriter();
+  else if (currentRoute === 'checker') renderChecker();
+  else if (currentRoute === 'lab') renderLab();
+  else if (currentRoute === 'tools') renderTools();
+  else if (currentRoute === 'pricing') renderPricing();
+}
+
+function navigate(route) {
+  stopAllTimersAndAudio();
+  closeMobileSidebar();
+  closePopoverMenu();
+  currentRoute = route;
+
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  const activeNav = $(`nav-${route}`);
+  if (activeNav) activeNav.classList.add('active');
+  $('topBreadcrumb').textContent = ROUTE_TITLES[route] || 'Workspace';
+
+  rerenderActiveRoute();
+  applyChrome();
+}
+
+/* =====================================================================
+   1. DASHBOARD VIEW
+   ===================================================================== */
+function renderDashboard() {
+  const activeStreak = (S.last === today() || S.last === yesterday()) ? S.streak : 0;
+  const totalMastered = S.decks.reduce((acc, d) => acc + (d.cards || []).filter(c => (c.box || 0) >= 2).length, 0);
+
+  $('canvas').innerHTML = `
+    <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px">
+      <div>
+        <h1>Welcome back${currentUser ? ', ' + esc((currentUser.email || '').split('@')[0]) : ''}</h1>
+        <p class="page-desc">Generate structured notes, record lectures, audit mistakes, and practice with podcasts, Feynman grading, mind maps &amp; MCQs.</p>
+      </div>
+      ${!currentUser ? `<button class="btn secondary sm" onclick="openAuthModal()">Sign In to Sync Cloud</button>` : ''}
+    </div>
+
+    <div class="stats-row">
+      <div class="surface-card" style="padding:20px">
+        <div style="font-size:13px;color:var(--mute);font-weight:500">Study Streak</div>
+        <div class="display" style="font-size:28px;font-weight:700;margin-top:4px">${activeStreak} day${activeStreak === 1 ? '' : 's'}</div>
+      </div>
+      <div class="surface-card" style="padding:20px">
+        <div style="font-size:13px;color:var(--mute);font-weight:500">Experience Points</div>
+        <div class="display" style="font-size:28px;font-weight:700;margin-top:4px">${S.xp} XP</div>
+      </div>
+      <div class="surface-card" style="padding:20px">
+        <div style="font-size:13px;color:var(--mute);font-weight:500">Mastered Cards</div>
+        <div class="display" style="font-size:28px;font-weight:700;margin-top:4px">${totalMastered}</div>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:24px">
+      <div class="surface-card" style="padding:20px;cursor:pointer" onclick="navigate('writer')">
+        <div style="font-weight:700;font-size:15.5px;margin-bottom:4px">✍️ AI Note Writer &amp; Mic</div>
+        <p style="color:var(--mute);font-size:13.5px">Write notes by topic, record live lectures, or import transcripts.</p>
+      </div>
+      <div class="surface-card" style="padding:20px;cursor:pointer" onclick="navigate('checker')">
+        <div style="font-weight:700;font-size:15.5px;margin-bottom:4px">✅ Notes Checker</div>
+        <p style="color:var(--mute);font-size:13.5px">Audit PDFs, photos, or text for errors with 1-click fixes.</p>
+      </div>
+      <div class="surface-card" style="padding:20px;cursor:pointer" onclick="navigate('lab')">
+        <div style="font-weight:700;font-size:15.5px;margin-bottom:4px">🎧 Study Lab &amp; Podcast</div>
+        <p style="color:var(--mute);font-size:13.5px">MCQs, 2-host Podcast Mode, Feynman Grader, Mind Map &amp; Cards.</p>
+      </div>
+    </div>
+
+    <div class="surface-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h3 style="font-size:16px">Your Study Sets (${S.decks.length})</h3>
+        <div style="display:flex;gap:8px">
+          <button class="btn secondary sm" onclick="loadDemoStudySet()">Load Sample Set</button>
+          <button class="btn secondary sm" onclick="navigate('writer')">+ New Set</button>
+        </div>
+      </div>
+      ${S.decks.length ? S.decks.map(d => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line);gap:12px;cursor:pointer" onclick="openDeckById('${d.id}')">
+          <div>
+            <div style="font-weight:600;font-size:14.5px">${esc(d.title)}</div>
+            <div style="font-size:12.5px;color:var(--mute)">${d.quiz.length} MCQs · ${d.cards.length} Flashcards · ${d.date}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:13px;color:var(--accent);font-weight:600">Study →</span>
+            <button class="btn secondary sm" style="padding:4px 8px;color:var(--rose)" onclick="event.stopPropagation();deleteDeck('${d.id}')" aria-label="Delete study set">✕</button>
+          </div>
+        </div>
+      `).join('') : `
+        <div style="padding:28px 0;text-align:center;color:var(--mute);font-size:14px">
+          No study sets yet. Click <strong>Load Sample Set</strong> to try Podcast Mode, Feynman Grader, Mind Map &amp; MCQs right away, or create your own.
+        </div>
+      `}
+    </div>
+  `;
+}
+
+function loadDemoStudySet() {
+  const sampleText = `Photosynthesis is the biological process by which green plants convert light energy into chemical energy stored as glucose. Chlorophyll is the green pigment in chloroplasts that absorbs light energy, primarily red and blue wavelengths. Light-dependent reactions occur in the thylakoid membranes, producing ATP and NADPH while splitting water to release oxygen. The Calvin cycle takes place in the stroma of the chloroplast and uses ATP and NADPH to fix carbon dioxide into glucose. Stomata are microscopic pores on leaves that regulate gas exchange and transpiration.`;
+  buildStudySetFromText(sampleText, 'Photosynthesis & Cellular Energy');
+}
+
+function openDeckById(id) {
+  activeDeck = S.decks.find(x => x.id === id);
+  if (!activeDeck) return;
+  labTab = 'mcq';
+  resetMcqSession(activeDeck.quiz);
+  navigate('lab');
+}
+
+function deleteDeck(id) {
+  S.decks = S.decks.filter(d => d.id !== id);
+  if (activeDeck && activeDeck.id === id) activeDeck = null;
+  save();
+  renderDashboard();
+  toast('Study set removed');
+}
+
+/* =====================================================================
+   2. AI NOTE WRITER + LIVE LECTURE MIC + YOUTUBE/LECTURE TRANSCRIPT
+   ===================================================================== */
+let lectureRec = null, isRecordingLecture = false, lectureSec = 0, lectureTimerInt = null;
+
+function stopLectureMic() {
+  if (lectureTimerInt) { clearInterval(lectureTimerInt); lectureTimerInt = null; }
+  if (lectureRec) {
+    try { lectureRec.stop(); } catch (e) {}
+    lectureRec = null;
+  }
+  isRecordingLecture = false;
+}
+
+function toggleLectureMic() {
+  if (isRecordingLecture) {
+    stopLectureMic();
+    renderWriter();
+    toast('Lecture recording stopped');
+    return;
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    toast('Live speech recognition is not supported in this browser. Paste a transcript below.');
+    return;
+  }
+  const rec = new SR();
+  rec.continuous = true;
+  rec.interimResults = true;
+  rec.lang = 'en-US';
+
+  const baseTranscript = writerData.transcript;
+  let finalChunk = '';
+
+  rec.onresult = (event) => {
+    let interim = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const txt = event.results[i][0].transcript;
+      if (event.results[i].isFinal) finalChunk += txt + ' ';
+      else interim += txt;
+    }
+    writerData.transcript = (baseTranscript + (baseTranscript ? ' ' : '') + finalChunk + interim).trim();
+    const box = $('transcriptArea');
+    if (box) box.value = writerData.transcript;
+  };
+
+  rec.onerror = () => {
+    stopLectureMic();
+    renderWriter();
+    toast('Microphone error or permission denied');
+  };
+
+  rec.onend = () => {
+    if (isRecordingLecture) {
+      try { rec.start(); } catch (e) { stopLectureMic(); renderWriter(); }
+    }
+  };
+
+  lectureRec = rec;
+  isRecordingLecture = true;
+  lectureSec = 0;
+  lectureTimerInt = setInterval(() => {
+    lectureSec++;
+    const el = $('lectureTimerEl');
+    if (el) el.textContent = fmtClock(lectureSec);
+  }, 1000);
+
+  try {
+    rec.start();
+    renderWriter();
+    toast('Listening to lecture…');
+  } catch (e) {
+    stopLectureMic();
+    toast('Could not start microphone');
+  }
+}
+
+function cleanTranscriptText(raw) {
+  return String(raw || '')
+    .replace(/\[?\b\d{1,2}:\d{2}(?::\d{2})?\b\]?/g, ' ') // strip timestamps like 01:24 or [12:05]
+    .replace(/\b(um+|uh+|like, you know,|so basically,)\b/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+async function convertTranscriptToNotes() {
+  const cleaned = cleanTranscriptText($('transcriptArea')?.value || writerData.transcript);
+  writerData.transcript = cleaned;
+  if (cleaned.length < 40) return toast('Record or paste a lecture/YouTube transcript first');
+  if (!canUseAi()) return;
+
+  const title = ($('lectureTitleInput')?.value || writerData.lectureTitle || 'Lecture Notes').trim();
+  writerData.lectureTitle = title;
+  writerData.topic = title;
+
+  const btn = $('convertTranscriptBtn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Structuring notes…'; }
+
+  const prompt = `Turn this lecture / YouTube transcript into clean, well-organized study notes titled "${title}".
+Use clear Markdown headings (##), bullet points, key definitions, and takeaways:\n\n${cleaned}`;
+
+  try {
+    writerData.result = await callGemini({
+      prompt,
+      systemInstruction: 'You convert raw spoken transcripts into crisp, structured academic notes.'
+    });
+  } catch (e) {
+    const sentences = cleaned.split(/(?<=[.!?])\s+/).filter(Boolean);
+    writerData.result = `## ${title} — Lecture Notes\n\n## Key Points from Transcript\n` +
+      sentences.slice(0, 12).map(s => `- ${s}`).join('\n');
+    toast('Structured transcript using built-in note engine');
+  }
+
+  recordAiUse();
+  reward(12);
+  renderWriter();
+}
+
+function renderWriter() {
+  $('canvas').innerHTML = `
+    <div class="page-header">
+      <h1>AI Note Writer &amp; Lecture Capture</h1>
+      <p class="page-desc">Generate notes by topic name, record a live lecture with your mic, or import a YouTube/lecture transcript.</p>
+    </div>
+
+    <div class="seg-tabs">
+      <button class="seg-btn ${writerMode === 'topic' ? 'active' : ''}" onclick="stopLectureMic();writerMode='topic';renderWriter()">✍️ Write by Topic</button>
+      <button class="seg-btn ${writerMode === 'lecture' ? 'active' : ''}" onclick="writerMode='lecture';renderWriter()">🎙️ Live Mic &amp; Transcript</button>
+    </div>
+
+    ${writerMode === 'topic' ? `
+      <div class="surface-card">
+        <div class="field-group">
+          <label class="field-label" for="topicField">Topic or Chapter Name</label>
+          <input type="text" id="topicField" placeholder="e.g., Photosynthesis & Calvin Cycle, French Revolution, OOP in Java…" value="${esc(writerData.topic)}" oninput="writerData.topic=this.value">
+        </div>
+
+        <div class="grid-3 field-group">
+          <div>
+            <label class="field-label" for="lvlSel">Academic Level</label>
+            <select id="lvlSel" onchange="writerData.level=this.value">
+              ${['High School', 'College / University', 'Competitive Exam'].map(v => `<option value="${v}" ${writerData.level === v ? 'selected' : ''}>${v}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="fmtSel">Note Format</label>
+            <select id="fmtSel" onchange="writerData.format=this.value">
+              ${['Structured Exam Notes', 'Cornell Study Notes', 'Formula & Concept Sheet', 'Simple Beginner Guide'].map(v => `<option value="${v}" ${writerData.format === v ? 'selected' : ''}>${v}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="lngSel">Language</label>
+            <select id="lngSel" onchange="writerData.lang=this.value">
+              ${['English', 'Urdu', 'Arabic', 'Hindi', 'Spanish'].map(v => `<option value="${v}" ${writerData.lang === v ? 'selected' : ''}>${v}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        <button class="btn full" id="genNotesBtn" onclick="runNoteWriter()">Generate Study Notes</button>
+      </div>
+    ` : `
+      <div class="surface-card">
+        <div class="field-group">
+          <label class="field-label" for="lectureTitleInput">Lecture or Video Title</label>
+          <input type="text" id="lectureTitleInput" placeholder="e.g., Organic Chemistry Lecture 4 — Alkenes" value="${esc(writerData.lectureTitle)}" oninput="writerData.lectureTitle=this.value">
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:12px 14px;border-radius:11px;background:var(--bg);border:1px solid var(--line);margin-bottom:14px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <button class="btn sm ${isRecordingLecture ? 'rose' : ''}" onclick="toggleLectureMic()">
+              ${isRecordingLecture ? '⏹ Stop Recording' : '🎙️ Record Live Lecture'}
+            </button>
+            <span class="mono" id="lectureTimerEl" style="font-size:13.5px;color:${isRecordingLecture ? 'var(--rose)' : 'var(--mute)'}">${fmtClock(lectureSec)}</span>
+          </div>
+          <button class="btn secondary sm" onclick="writerData.transcript=cleanTranscriptText(writerData.transcript);$('transcriptArea').value=writerData.transcript;toast('Timestamps & filler words cleaned')">Clean Timestamps</button>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="transcriptArea">Live Mic Output or Pasted YouTube / Lecture Transcript</label>
+          <textarea class="note-area" id="transcriptArea" placeholder="Speak into your mic or paste a YouTube / lecture transcript (timestamps like 02:15 are automatically stripped when converting)…" oninput="writerData.transcript=this.value">${esc(writerData.transcript)}</textarea>
+        </div>
+
+        <div class="grid-2">
+          <button class="btn full" id="convertTranscriptBtn" onclick="convertTranscriptToNotes()">Turn Transcript into Study Notes</button>
+          <button class="btn emerald full" onclick="buildStudySetFromText(cleanTranscriptText($('transcriptArea').value), $('lectureTitleInput').value)">Direct to MCQs &amp; Flashcards</button>
+        </div>
+      </div>
+    `}
+
+    ${writerData.result ? `
+      <div class="surface-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-bottom:16px;margin-bottom:18px;border-bottom:1px solid var(--line)" class="noprint">
+          <div style="font-size:13px;color:var(--mute);font-weight:500">${esc(writerData.format)} · ${esc(writerData.level)}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn sm" onclick="buildStudySetFromText(writerData.result, writerData.topic)">Make MCQs &amp; Cards</button>
+            <button class="btn secondary sm" onclick="checkerData.text=writerData.result;checkerData.report=null;navigate('checker')">Audit Notes</button>
+            <button class="btn secondary sm" onclick="copyText(writerData.result, 'Notes copied')">Copy</button>
+            <button class="btn secondary sm" onclick="window.print()">Print / PDF</button>
+          </div>
+        </div>
+        <div class="markdown-body">${renderMarkdown(writerData.result)}</div>
+      </div>
+    ` : ''}
+  `;
+}
+
+function offlineTopicGenerator(topic, level, format, lang) {
+  return `## ${topic} — ${format}
+**Level:** ${level} | **Language:** ${lang}
+
+## 1. Core Definition & Overview
+- **${topic}** is a foundational subject area in ${level} coursework examining key mechanisms, structural principles, and cause-and-effect relationships.
+- Mastering ${topic} begins with understanding its core vocabulary, input conditions, and measurable outcomes.
+
+## 2. Primary Principles & Mechanisms
+- **Foundational Rule:** Every process within ${topic} follows predictable stages driven by conservation, equilibrium, and structural constraints.
+- **Key Formula / Relationship:** \`Efficiency = (Useful Output / Total Input) × 100\` — always verify boundary conditions and standard units.
+
+## 3. Step-by-Step Breakdown
+1. **Initiation:** Prerequisite conditions and baseline variables are established.
+2. **Transformation:** Core interactions convert initial inputs into intermediate structures or logical conclusions.
+3. **Final Output:** Observable results are produced and verified against theoretical predictions.
+
+## 4. Exam Focus & Common Mistakes
+- **Common Pitfall:** Do not confuse initial prerequisites with final products on multiple-choice questions covering ${topic}.`;
+}
+
+async function runNoteWriter() {
+  const topic = ($('topicField').value || '').trim();
+  if (!topic) return toast('Please enter a topic name first');
+  if (!canUseAi()) return;
+
+  writerData.topic = topic;
+  const btn = $('genNotesBtn');
+  btn.disabled = true;
+  btn.textContent = 'Writing structured notes…';
+
+  const prompt = `Write comprehensive, crystal-clear, exam-ready study notes on: "${topic}".
+Academic Level: ${writerData.level}
+Format: ${writerData.format}
+Language: ${writerData.lang}
+Use clean Markdown headings (##), bold key terms, concise bullet points, formulas/examples where relevant, and a short exam takeaway section.`;
+
+  try {
+    writerData.result = await callGemini({
+      prompt,
+      systemInstruction: 'You are an expert academic professor. Produce clean, well-organized, high-yield study notes.'
+    });
+  } catch (e) {
+    writerData.result = offlineTopicGenerator(topic, writerData.level, writerData.format, writerData.lang);
+    toast('Generated using built-in study note engine');
+  }
+
+  recordAiUse();
+  reward(12);
+  renderWriter();
+}
+
+/* =====================================================================
+   3. UNIVERSAL NOTES CHECKER (PDF, Image, Text Audit + Mistake Fixes)
+   ===================================================================== */
+function renderChecker() {
+  const rep = checkerData.report;
+  $('canvas').innerHTML = `
+    <div class="page-header">
+      <h1>Notes Checker &amp; Mistake Auditor</h1>
+      <p class="page-desc">Upload a PDF, image, or paste your notes to check for factual, conceptual, and grammar mistakes.</p>
+    </div>
+
+    <div class="surface-card">
+      <div class="dropzone" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event)">
+        <div style="font-weight:600;font-size:14.5px">Drop PDF, Image, or .TXT / .MD files here</div>
+        <div style="font-size:13px;color:var(--mute);margin:3px 0 12px">Extracts text automatically from PDFs and photos for full-document auditing.</div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+          <label class="btn secondary sm" style="cursor:pointer">Upload PDF<input type="file" accept="application/pdf,.pdf" hidden onchange="extractPdf(this.files[0])"></label>
+          <label class="btn secondary sm" style="cursor:pointer">Upload Photo<input type="file" accept="image/*" multiple hidden onchange="extractImages(this.files)"></label>
+          <label class="btn secondary sm" style="cursor:pointer">Upload .TXT/.MD<input type="file" accept=".txt,.md,text/plain" hidden onchange="extractTxt(this.files[0])"></label>
+          <button class="btn secondary sm" onclick="loadSampleMistakeNotes()">Load Sample Notes</button>
+        </div>
+        ${checkerData.files.length ? `
+          <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px">
+            ${checkerData.files.map(f => `<span class="chip-tag">${esc(f)}</span>`).join('')}
+            <button class="btn secondary sm" style="padding:3px 8px;font-size:12px" onclick="checkerData.images=[];checkerData.files=[];renderChecker()">Clear</button>
+          </div>
+        ` : ''}
+      </div>
+
+      <div class="field-group">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+          <label class="field-label" for="checkerBox" style="margin:0">Study Notes Content</label>
+          <span class="mono" style="font-size:12px;color:var(--mute)" id="chkCount">${checkerData.text.length} chars</span>
+        </div>
+        <textarea class="note-area" id="checkerBox" placeholder="Paste your notes here or upload a file above…" oninput="checkerData.text=this.value;$('chkCount').textContent=this.value.length+' chars'">${esc(checkerData.text)}</textarea>
+      </div>
+
+      <div id="extractStatus" style="font-size:13px;color:var(--mute);margin-bottom:10px"></div>
+
+      <div class="grid-2">
+        <button class="btn full" id="auditRunBtn" onclick="runAudit()">Check &amp; Audit Notes</button>
+        <button class="btn emerald full" onclick="buildStudySetFromText(checkerData.text, '')">Generate MCQs from Notes</button>
+      </div>
+    </div>
+
+    ${rep ? renderAuditResults(rep) : ''}
+  `;
+}
+
+function loadSampleMistakeNotes() {
+  checkerData.text = `Photosynthesis Study Notes:
+Photosynthesis is the process where plants convert chemical energy into light energy inside the mitochondria.
+Chlorophyll is the green pigment that absorbs sunlight.
+During photosynthesis, plants take in oxygen from the air and release carbon dioxide as a waste by-product.
+The Calvin cycle takes place in the thylakoid membrane and directly requires sunlight to produce glucose.`;
+  checkerData.files = ['Sample_Notes_With_Errors.txt'];
+  checkerData.images = [];
+  checkerData.report = null;
+  renderChecker();
+  toast('Sample notes loaded — click Check & Audit Notes');
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag');
+  const files = Array.from(e.dataTransfer.files || []);
+  const pdf = files.find(f => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
+  const imgs = files.filter(f => f.type.startsWith('image/'));
+  const txt = files.find(f => /\.(txt|md)$/i.test(f.name) || f.type.startsWith('text/'));
+  if (pdf) extractPdf(pdf);
+  if (imgs.length) extractImages(imgs);
+  if (txt) extractTxt(txt);
+}
+
+function extractTxt(file) {
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    checkerData.text += (checkerData.text ? '\n\n' : '') + r.result;
+    checkerData.files.push(file.name);
+    renderChecker();
+    toast(`Loaded ${file.name}`);
+  };
+  r.readAsText(file);
+}
+
+let pdfLibReady;
+function loadPdfLib() {
+  return pdfLibReady || (pdfLibReady = new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload = () => {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      ok();
+    };
+    s.onerror = () => no(new Error('offline'));
+    document.head.appendChild(s);
+  }));
+}
+
+async function extractPdf(file) {
+  if (!file) return;
+  const st = $('extractStatus');
+  try {
+    st.textContent = 'Loading PDF reader…';
+    await loadPdfLib();
+    const buf = await file.arrayBuffer();
+    const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+    let out = '';
+    for (let i = 1; i <= pdf.numPages; i++) {
+      st.textContent = `Reading PDF page ${i} of ${pdf.numPages}…`;
+      const page = await pdf.getPage(i);
+      const tc = await page.getTextContent();
+      out += `\n--- Page ${i} ---\n` + tc.items.map(x => x.str).join(' ');
+    }
+    checkerData.text += (checkerData.text ? '\n' : '') + out.trim();
+    checkerData.files.push(`${file.name} (${pdf.numPages}p)`);
+    renderChecker();
+    toast(`Extracted ${pdf.numPages} PDF page(s)`);
+  } catch (e) {
+    pdfLibReady = null;
+    st.textContent = 'Could not load PDF reader offline. Paste text directly instead.';
+  }
+}
+
+let tessLibReady;
+function loadTessLib() {
+  return tessLibReady || (tessLibReady = new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+    s.onload = ok;
+    s.onerror = () => no(new Error('offline'));
+    document.head.appendChild(s);
+  }));
+}
+
+function toBase64(file) {
+  return new Promise((ok, no) => {
+    const r = new FileReader();
+    r.onload = () => ok(r.result.split(',')[1]);
+    r.onerror = no;
+    r.readAsDataURL(file);
+  });
+}
+
+async function extractImages(files) {
+  const list = Array.from(files || []);
+  if (!list.length) return;
+  const st = $('extractStatus');
+  for (const f of list) {
+    try {
+      const b64 = await toBase64(f);
+      checkerData.images.push({ mimeType: f.type || 'image/jpeg', base64: b64 });
+      checkerData.files.push(f.name);
+    } catch (e) {}
+  }
+  try {
+    st.textContent = 'Loading OCR text scanner…';
+    await loadTessLib();
+    for (let i = 0; i < list.length; i++) {
+      const res = await Tesseract.recognize(list[i], 'eng', {
+        logger: m => {
+          if (m.status === 'recognizing text') {
+            st.textContent = `Scanning photo ${i + 1}/${list.length}: ${Math.round(m.progress * 100)}%`;
+          }
+        }
+      });
+      if (res.data.text.trim()) {
+        checkerData.text += (checkerData.text ? '\n' : '') + res.data.text.trim();
+      }
+    }
+    renderChecker();
+    toast(`Processed ${list.length} image(s)`);
+  } catch (e) {
+    tessLibReady = null;
+    renderChecker();
+    $('extractStatus').textContent = 'Image attached for Vision audit.';
+  }
+}
+
+function offlineAuditEngine(text) {
+  const mistakes = [];
+  const patterns = [
+    {
+      rx: /plants convert chemical energy into light energy/i,
+      type: 'Factual Error',
+      why: 'Photosynthesis converts light energy into chemical energy (glucose), not the reverse.',
+      fix: 'plants convert light energy into chemical energy'
+    },
+    {
+      rx: /inside the mitochondria/i,
+      type: 'Factual Error',
+      why: 'Photosynthesis occurs in chloroplasts; mitochondria carry out cellular respiration.',
+      fix: 'inside the chloroplasts'
+    },
+    {
+      rx: /take in oxygen.*release carbon dioxide/i,
+      type: 'Factual Error',
+      why: 'Plants absorb carbon dioxide (CO₂) and release oxygen (O₂) during photosynthesis.',
+      fix: 'take in carbon dioxide from the air and release oxygen'
+    },
+    {
+      rx: /Calvin cycle takes place in the thylakoid membrane and directly requires sunlight/i,
+      type: 'Factual Error',
+      why: 'The Calvin cycle occurs in the stroma and is light-independent (powered by ATP and NADPH).',
+      fix: 'Calvin cycle takes place in the stroma and uses ATP and NADPH'
+    }
+  ];
+
+  patterns.forEach(p => {
+    const m = text.match(p.rx);
+    if (m) {
+      mistakes.push({
+        original: m[0],
+        issueType: p.type,
+        explanation: p.why,
+        corrected: p.fix,
+        applied: false
+      });
+    }
+  });
+
+  text.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean).forEach(s => {
+    if (s.length > 14 && /^[a-z]/.test(s)) {
+      mistakes.push({
+        original: s,
+        issueType: 'Grammar',
+        explanation: 'Sentence begins with a lowercase letter.',
+        corrected: s.charAt(0).toUpperCase() + s.slice(1),
+        applied: false
+      });
+    }
+  });
+
+  return {
+    accuracyScore: Math.max(45, Math.min(96, 94 - mistakes.length * 11)),
+    verdict: mistakes.length
+      ? `Detected ${mistakes.length} mistake(s) in your notes. Apply the suggested corrections below.`
+      : 'No factual or structural mistakes found. Your notes look clean and consistent.',
+    mistakes,
+    missingConcepts: [
+      { concept: 'Key Equations & Quantitative Rules', detail: 'Include balanced chemical or mathematical equations for exam completeness.' },
+      { concept: 'Real-World Examples & Exceptions', detail: 'Add concrete examples demonstrating how these principles apply in practice.' }
+    ]
+  };
+}
+
+async function runAudit() {
+  const text = ($('checkerBox').value || '').trim();
+  checkerData.text = text;
+  if (text.length < 35 && !checkerData.images.length) {
+    return toast('Please upload a file or enter at least a few sentences first');
+  }
+  if (!canUseAi()) return;
+
+  const btn = $('auditRunBtn');
+  btn.disabled = true;
+  btn.textContent = 'Checking notes for mistakes…';
+
+  const schema = {
+    type: 'OBJECT',
+    properties: {
+      accuracyScore: { type: 'INTEGER' },
+      verdict: { type: 'STRING' },
+      mistakes: {
+        type: 'ARRAY',
+        items: {
+          type: 'OBJECT',
+          properties: {
+            original: { type: 'STRING' },
+            issueType: { type: 'STRING' },
+            explanation: { type: 'STRING' },
+            corrected: { type: 'STRING' }
+          },
+          required: ['original', 'issueType', 'explanation', 'corrected']
+        }
+      },
+      missingConcepts: {
+        type: 'ARRAY',
+        items: {
+          type: 'OBJECT',
+          properties: {
+            concept: { type: 'STRING' },
+            detail: { type: 'STRING' }
+          },
+          required: ['concept', 'detail']
+        }
+      }
+    },
+    required: ['accuracyScore', 'verdict', 'mistakes', 'missingConcepts']
+  };
+
+  const prompt = `Audit these student notes (and any attached images) for factual errors, conceptual inaccuracies, contradictions, or grammar issues.
+Return an accuracyScore (0-100), a short verdict, a list of mistakes (with exact original excerpt, issueType, explanation, and corrected replacement), and 2-3 missingConcepts.
+
+Notes:
+${text}`;
+
+  try {
+    const res = await callGemini({
+      prompt,
+      systemInstruction: 'You are a meticulous academic fact-checker. Identify errors accurately and provide clean corrections.',
+      schema,
+      images: checkerData.images
+    });
+    res.mistakes = (res.mistakes || []).map(m => ({ ...m, applied: false }));
+    checkerData.report = res;
+  } catch (e) {
+    checkerData.report = offlineAuditEngine(text);
+    toast('Completed audit using offline checker');
+  }
+
+  recordAiUse();
+  reward(15);
+  renderChecker();
+}
+
+function renderAuditResults(rep) {
+  const score = Math.max(0, Math.min(100, rep.accuracyScore || 0));
+  const scoreColor = score >= 80 ? 'var(--emerald)' : score >= 55 ? 'var(--amber)' : 'var(--rose)';
+  const unapplied = rep.mistakes.filter(m => !m.applied).length;
+
+  return `
+    <div class="surface-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid var(--line)">
+        <div>
+          <div style="font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--mute)">Audit Report</div>
+          <div class="display" style="font-size:26px;font-weight:700;color:${scoreColor};margin:2px 0">${score}% Accuracy Score</div>
+          <div style="font-size:14px;color:var(--ink-soft)">${esc(rep.verdict)}</div>
+        </div>
+        <button class="btn emerald" onclick="buildStudySetFromText(checkerData.text, '')">Generate MCQs from Checked Notes →</button>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h3 style="font-size:16px">Detected Mistakes (${rep.mistakes.length})</h3>
+        ${unapplied > 0 ? `<button class="btn sm" onclick="applyAllAuditFixes()">Apply All Fixes (${unapplied})</button>` : ''}
+      </div>
+
+      ${rep.mistakes.length ? rep.mistakes.map((m, i) => `
+        <div class="audit-item ${m.applied ? 'fixed' : m.issueType === 'Grammar' ? 'grammar' : ''}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <span style="font-size:12px;font-weight:700;text-transform:uppercase;color:${m.applied ? 'var(--emerald)' : m.issueType === 'Grammar' ? 'var(--amber)' : 'var(--rose)'}">
+              ${m.applied ? '✓ Applied' : esc(m.issueType)}
+            </span>
+            ${!m.applied ? `<button class="btn secondary sm" onclick="applyAuditFix(${i})">Apply Fix</button>` : ''}
+          </div>
+          <div class="diff-grid">
+            <div class="diff-bad"><strong>Original:</strong> ${esc(m.original)}</div>
+            <div class="diff-good"><strong>Corrected:</strong> ${esc(m.corrected)}</div>
+          </div>
+          <div style="font-size:13.5px;color:var(--ink-soft)">${esc(m.explanation)}</div>
+        </div>
+      `).join('') : `
+        <div style="padding:14px;border-radius:10px;background:var(--emerald-soft);color:var(--emerald);font-weight:600;font-size:14px;margin-bottom:16px">
+          No mistakes detected in your notes!
+        </div>
+      `}
+
+      <h3 style="font-size:16px;margin:20px 0 10px">Missing Key Concepts</h3>
+      ${(rep.missingConcepts || []).map((mc, i) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;flex-wrap:wrap">
+          <div style="flex:1;min-width:200px">
+            <div style="font-weight:600;font-size:14px">${esc(mc.concept)}</div>
+            <div style="font-size:13px;color:var(--mute)">${esc(mc.detail)}</div>
+          </div>
+          <button class="btn secondary sm" onclick="insertConcept(${i})">+ Add to Notes</button>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function applyAuditFix(idx) {
+  const m = checkerData.report?.mistakes?.[idx];
+  if (!m || m.applied) return;
+  if (checkerData.text.includes(m.original)) {
+    checkerData.text = checkerData.text.replace(m.original, m.corrected);
+  } else {
+    checkerData.text += `\n${m.corrected}`;
+  }
+  m.applied = true;
+  checkerData.report.accuracyScore = Math.min(100, (checkerData.report.accuracyScore || 70) + 8);
+  renderChecker();
+  toast('Correction applied to your notes');
+}
+
+function applyAllAuditFixes() {
+  if (!checkerData.report) return;
+  checkerData.report.mistakes.forEach((m, i) => {
+    if (!m.applied) applyAuditFix(i);
+  });
+}
+
+function insertConcept(idx) {
+  const mc = checkerData.report?.missingConcepts?.[idx];
+  if (!mc) return;
+  checkerData.text += `\n\n${mc.concept}: ${mc.detail}`;
+  checkerData.report.missingConcepts.splice(idx, 1);
+  renderChecker();
+  toast('Concept added to notes');
+}
+
+/* =====================================================================
+   4. MCQ & STUDY LAB (MCQs, Summary+TTS, 3D Cards, Cloze, Podcast, Feynman, Mind Map, Image Occlusion)
+   ===================================================================== */
+const sents = t => t.replace(/\s+/g, ' ').split(/(?<=[.!?؟۔])\s+/).map(s => s.trim()).filter(s => s.length > 20 && s.length < 380);
+const toks = s => (s.toLowerCase().match(/[\p{L}\p{N}']+/gu) || []);
+
+function getKeywords(t, n = 16) {
+  const freq = {};
+  toks(t).forEach(w => { if (w.length > 3 && !STOP.has(w)) freq[w] = (freq[w] || 0) + 1; });
+  return Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0]);
+}
+
+function getSummaryLines(t) {
+  const ss = sents(t);
+  const f = {};
+  toks(t).forEach(w => { if (!STOP.has(w)) f[w] = (f[w] || 0) + 1; });
+  const scored = ss.map((s, i) => [i, toks(s).reduce((a, w) => a + (f[w] || 0), 0) / Math.sqrt(toks(s).length || 1)]);
+  const k = Math.min(8, Math.max(3, Math.ceil(ss.length / 3)));
+  return scored.sort((a, b) => b[1] - a[1]).slice(0, k).map(x => x[0]).sort((a, b) => a - b).map(i => ss[i]);
+}
+
+function offlineStudyGenerator(text, count = 10, diff = 'Medium') {
+  const clean = text.replace(/[#*`]/g, '');
+  const kw = getKeywords(clean, 24);
+  const ss = sents(clean);
+  const cards = [], defs = [];
+  const re = /^(.{3,65}?)\s+(is|are|means|refers to|is defined as|was|were)\s+(.{12,})$/i;
+
+  ss.forEach(s => {
+    const m = s.match(re);
+    if (m && !STOP.has(m[1].toLowerCase()) && m[1].split(' ').length <= 6) {
+      const term = m[1].replace(/^(the|a|an)\s+/i, '').trim();
+      defs.push({ term, def: s });
+      cards.push({ q: `What ${/^(are|were)$/i.test(m[2]) ? 'are' : 'is'} ${m[1]}?`, a: s, ans: term, box: 0 });
+      return;
+    }
+    const w = kw.find(k => new RegExp('\\b' + k + '\\b', 'i').test(s));
+    if (w) cards.push({ q: s.replace(new RegExp('\\b' + w + '\\b', 'i'), '_____'), a: `${w} — ${s}`, ans: w, box: 0 });
+  });
+
+  const pool = shuffle(kw.concat(defs.map(d => d.term.toLowerCase())));
+  const optsFor = ans => {
+    const d = [];
+    for (const p of pool) {
+      if (p.toLowerCase() !== ans.toLowerCase() && !d.some(x => x.toLowerCase() === p.toLowerCase())) d.push(p);
+      if (d.length === 3) break;
+    }
+    while (d.length < 3) d.push(`Option ${d.length + 1}`);
+    return shuffle(d.concat(ans));
+  };
+
+  const quiz = [];
+  defs.forEach(d => {
+    const blank = d.def.replace(new RegExp(d.term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '_____');
+    quiz.push({
+      q: diff === 'Hard' ? `Identify the exact concept described: “${blank}”` : `Which term matches this definition: “${blank}”?`,
+      opts: optsFor(d.term),
+      ans: d.term,
+      explain: d.def
+    });
+  });
+
+  cards.filter(c => c.ans).forEach(c => {
+    if (quiz.length < count) {
+      quiz.push({
+        q: `Fill in the blank: ${c.q}`,
+        opts: optsFor(c.ans),
+        ans: c.ans,
+        explain: c.a
+      });
+    }
+  });
+
+  return {
+    summary: getSummaryLines(clean),
+    terms: kw,
+    cards: cards.slice(0, 16),
+    quiz: shuffle(quiz).slice(0, count)
+  };
+}
+
+async function generateMcqs(text, count, diff) {
+  const schema = {
+    type: 'ARRAY',
+    items: {
+      type: 'OBJECT',
+      properties: {
+        q: { type: 'STRING' },
+        opts: { type: 'ARRAY', items: { type: 'STRING' } },
+        ans: { type: 'STRING' },
+        explain: { type: 'STRING' }
+      },
+      required: ['q', 'opts', 'ans', 'explain']
+    }
+  };
+  const prompt = `Create ${count} multiple-choice questions (Difficulty: ${diff}) strictly from these study notes. Each item needs 4 options in "opts", the exact matching string in "ans", and a short "explain" string.\n\nNotes:\n${text}`;
+
+  try {
+    const res = await callGemini({
+      prompt,
+      systemInstruction: 'You are an expert exam writer. Generate clear, accurate MCQs.',
+      schema
+    });
+    if (Array.isArray(res) && res.length) return res.slice(0, count);
+  } catch (e) {}
+  return offlineStudyGenerator(text, count, diff).quiz;
+}
+
+async function buildStudySetFromText(text, customTitle) {
+  const clean = (text || '').trim();
+  if (clean.length < 60) return toast('Please add at least a few sentences of notes first');
+
+  toast('Generating MCQs, flashcards & summary…');
+  const base = offlineStudyGenerator(clean, 10, 'Medium');
+  const mcqs = await generateMcqs(clean, 10, 'Medium');
+  if (mcqs && mcqs.length) base.quiz = mcqs;
+
+  const title = (customTitle || clean.replace(/^#+\s*/gm, '').split(/[\n.!?]/)[0]).slice(0, 46).trim() || 'Study Set';
+  const deck = {
+    id: 'd' + Date.now(),
+    title,
+    date: today(),
+    rawText: clean,
+    summary: base.summary,
+    terms: base.terms,
+    cards: base.cards,
+    quiz: base.quiz,
+    count: 10,
+    diff: 'Medium',
+    podcast: null,
+    occlusion: { imgSrc: '', boxes: [] }
+  };
+
+  S.decks.unshift(deck);
+  save();
+  activeDeck = deck;
+  labTab = 'mcq';
+  resetMcqSession(deck.quiz);
+  navigate('lab');
+}
+
+function renderLab() {
+  if (!activeDeck && S.decks.length) {
+    activeDeck = S.decks[0];
+    resetMcqSession(activeDeck.quiz);
+  }
+  if (!activeDeck) {
+    $('canvas').innerHTML = `
+      <div class="page-header">
+        <h1>MCQ &amp; Study Lab</h1>
+        <p class="page-desc">Practice custom MCQs, 2-host Podcast Mode, Feynman Grader, interactive Mind Map, Image Occlusion, 3D Flashcards &amp; Active Recall.</p>
+      </div>
+      <div class="surface-card" style="text-align:center;padding:44px 24px">
+        <h3 style="margin-bottom:6px">No Study Set Selected</h3>
+        <p style="color:var(--mute);font-size:14.5px;margin-bottom:18px">Load our sample study set or generate one from AI Note Writer or Notes Checker.</p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          <button class="btn" onclick="loadDemoStudySet()">Load Sample Study Set</button>
+          <button class="btn secondary" onclick="navigate('writer')">Open AI Note Writer</button>
+          <button class="btn secondary" onclick="navigate('checker')">Open Notes Checker</button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const d = activeDeck;
+  if (!d.occlusion) d.occlusion = { imgSrc: '', boxes: [] };
+
+  const tabs = [
+    ['mcq', `MCQs (${d.quiz.length})`],
+    ['summary', 'Summary & TTS'],
+    ['cards', `3D Cards (${d.cards.length})`],
+    ['cloze', 'Cloze Recall'],
+    ['podcast', '🎧 Podcast'],
+    ['feynman', '🧠 Feynman'],
+    ['map', '🗺️ Mind Map'],
+    ['occlusion', '🖼️ Occlusion']
+  ];
+
+  $('canvas').innerHTML = `
+    <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px">
+      <div>
+        <h1>${esc(d.title)}</h1>
+        <p class="page-desc">${d.quiz.length} MCQs · ${d.cards.length} Flashcards · ${d.date}</p>
+      </div>
+      ${S.decks.length > 1 ? `
+        <select aria-label="Switch study set" style="width:auto;min-width:200px" onchange="openDeckById(this.value)">
+          ${S.decks.map(x => `<option value="${x.id}" ${x.id === d.id ? 'selected' : ''}>${esc(x.title)}</option>`).join('')}
+        </select>
+      ` : ''}
+    </div>
+
+    <div class="seg-tabs noprint">
+      ${tabs.map(([id, lbl]) => `<button class="seg-btn ${labTab === id ? 'active' : ''}" onclick="stopAllTimersAndAudio();labTab='${id}';resetLabTabState('${id}');renderLab()">${lbl}</button>`).join('')}
+    </div>
+
+    <div id="labContent"></div>
+  `;
+
+  if (labTab === 'mcq') renderLabMcq();
+  else if (labTab === 'summary') renderLabSummary();
+  else if (labTab === 'cards') renderLabCards();
+  else if (labTab === 'cloze') renderLabCloze();
+  else if (labTab === 'podcast') renderLabPodcast();
+  else if (labTab === 'feynman') renderLabFeynman();
+  else if (labTab === 'map') renderLabMindMap();
+  else if (labTab === 'occlusion') renderLabOcclusion();
+}
+
+function resetLabTabState(id) {
+  if (id === 'mcq') resetMcqSession(activeDeck.quiz);
+  else if (id === 'cards') { cardIdx = 0; cardKnown = 0; }
+  else if (id === 'cloze') { clozeIdx = 0; clozeScore = 0; }
+  else if (id === 'feynman') { feynmanReport = null; }
+  else if (id === 'map') { selectedMapNode = null; }
+}
+
+/* --- 4A. Custom MCQ Exam Simulator --- */
+let mcqQueue = [], mcqIdx = 0, mcqScore = 0, mcqMissed = [], mcqTimed = false, mcqLeft = 20, mcqTimerInt = null;
+
+function resetMcqSession(list) {
+  stopMcqTimer();
+  mcqQueue = Array.isArray(list) ? [...list] : [];
+  mcqIdx = 0;
+  mcqScore = 0;
+  mcqMissed = [];
+}
+
+function stopMcqTimer() {
+  if (mcqTimerInt) { clearInterval(mcqTimerInt); mcqTimerInt = null; }
+}
+
+function startMcqQuestionTimer() {
+  stopMcqTimer();
+  if (!mcqTimed) return;
+  mcqLeft = 20;
+  mcqTimerInt = setInterval(() => {
+    mcqLeft--;
+    const badge = $('mcqTimerBadge');
+    if (badge) badge.textContent = `⏱ ${mcqLeft}s`;
+    if (mcqLeft <= 0) { stopMcqTimer(); pickMcq(-1); }
+  }, 1000);
+}
+
+async function regenerateMcqSet() {
+  const count = parseInt($('labMcqCount').value, 10) || 10;
+  const diff = $('labMcqDiff').value || 'Medium';
+  activeDeck.count = count;
+  activeDeck.diff = diff;
+
+  const btn = $('labRegenBtn');
+  btn.disabled = true;
+  btn.textContent = 'Generating…';
+
+  activeDeck.quiz = await generateMcqs(activeDeck.rawText || activeDeck.summary.join('\n'), count, diff);
+  save();
+  resetMcqSession(activeDeck.quiz);
+  renderLab();
+  toast(`Generated ${activeDeck.quiz.length} ${diff} MCQs`);
+}
+
+function renderLabMcq() {
+  stopMcqTimer();
+  const d = activeDeck;
+  if (!mcqQueue.length && d.quiz.length) mcqQueue = [...d.quiz];
+
+  const toolbar = `
+    <div class="surface-card noprint" style="padding:16px 20px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <select id="labMcqCount" aria-label="Number of MCQs" style="width:auto;padding:7px 11px">
+          ${[5, 10, 15, 20].map(n => `<option value="${n}" ${(d.count || 10) === n ? 'selected' : ''}>${n} MCQs</option>`).join('')}
+        </select>
+        <select id="labMcqDiff" aria-label="Difficulty" style="width:auto;padding:7px 11px">
+          ${['Easy', 'Medium', 'Hard'].map(lv => `<option value="${lv}" ${(d.diff || 'Medium') === lv ? 'selected' : ''}>${lv}</option>`).join('')}
+        </select>
+        <button class="btn sm" id="labRegenBtn" onclick="regenerateMcqSet()">Regenerate</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn secondary sm" onclick="mcqTimed=!mcqTimed;resetMcqSession(activeDeck.quiz);renderLabMcq()">
+          ${mcqTimed ? '⏱ Timed (20s): ON' : '⏱ Timed: OFF'}
+        </button>
+        <button class="btn secondary sm" onclick="exportMcqsFile()">Export .TXT</button>
+      </div>
+    </div>
+  `;
+
+  if (!mcqQueue.length) {
+    $('labContent').innerHTML = toolbar + '<div class="surface-card">Click "Regenerate" to build MCQs from these notes.</div>';
+    return;
+  }
+
+  if (mcqIdx >= mcqQueue.length) {
+    const pct = Math.round((mcqScore / mcqQueue.length) * 100);
+    reward(Math.max(5, mcqScore * 10));
+    $('labContent').innerHTML = toolbar + `
+      <div class="surface-card" style="text-align:center;padding:38px 24px">
+        <div class="display" style="font-size:48px;font-weight:800;color:var(--accent)">${pct}%</div>
+        <h3 style="margin:6px 0">${mcqScore} of ${mcqQueue.length} Correct</h3>
+        <p style="color:var(--mute);font-size:14.5px;margin-bottom:20px">${pct >= 80 ? 'Excellent mastery! Keep up the momentum.' : 'Review the explanations and retry your missed questions.'}</p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          <button class="btn" onclick="resetMcqSession(activeDeck.quiz);renderLabMcq()">Retake Full Quiz</button>
+          ${mcqMissed.length ? `<button class="btn secondary" onclick="resetMcqSession(mcqMissed);renderLabMcq()">Retry Missed (${mcqMissed.length})</button>` : ''}
+        </div>
+      </div>`;
+    return;
+  }
+
+  const q = mcqQueue[mcqIdx];
+  const keys = ['A', 'B', 'C', 'D'];
+  $('labContent').innerHTML = toolbar + `
+    <div class="surface-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:600;color:var(--mute);margin-bottom:10px">
+        <span>Question ${mcqIdx + 1} of ${mcqQueue.length}</span>
+        ${mcqTimed ? `<span class="mono" id="mcqTimerBadge" style="color:var(--amber)">⏱ 20s</span>` : ''}
+      </div>
+      <h3 style="font-size:17.5px;margin-bottom:16px">${esc(q.q)}</h3>
+      ${q.opts.map((o, i) => `
+        <button class="mcq-choice" onclick="pickMcq(${i})">
+          <span class="choice-key">${keys[i] || i + 1}</span>
+          <span>${esc(o)}</span>
+        </button>
+      `).join('')}
+      <div id="mcqExplain"></div>
+      <div id="mcqNext"></div>
+    </div>
+  `;
+  startMcqQuestionTimer();
+}
+
+function pickMcq(idx) {
+  stopMcqTimer();
+  const q = mcqQueue[mcqIdx];
+  const btns = document.querySelectorAll('.mcq-choice');
+  if (!btns.length || btns[0].disabled) return;
+
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (q.opts[i].toLowerCase() === q.ans.toLowerCase()) b.classList.add('correct');
+  });
+
+  const isCorrect = idx >= 0 && q.opts[idx] && q.opts[idx].toLowerCase() === q.ans.toLowerCase();
+  if (isCorrect) mcqScore++;
+  else {
+    if (idx >= 0 && btns[idx]) btns[idx].classList.add('wrong');
+    mcqMissed.push(q);
+  }
+
+  $('mcqExplain').innerHTML = `
+    <div style="margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--subtle);font-size:13.5px">
+      <strong>${idx === -1 ? 'Time Expired — ' : ''}Explanation:</strong> ${esc(q.explain || q.ans)}
+    </div>`;
+  $('mcqNext').innerHTML = `
+    <button class="btn full" style="margin-top:14px" onclick="mcqIdx++;renderLabMcq()">
+      ${mcqIdx + 1 >= mcqQueue.length ? 'Finish Quiz' : 'Next Question →'}
+    </button>`;
+}
+
+function exportMcqsFile() {
+  const lines = [`${activeDeck.title} — Practice MCQs\n`];
+  activeDeck.quiz.forEach((q, i) => {
+    lines.push(`${i + 1}. ${q.q}`);
+    q.opts.forEach((o, j) => lines.push(`   ${['A', 'B', 'C', 'D'][j]}. ${o}`));
+    lines.push(`   Answer: ${q.ans}\n`);
+  });
+  downloadFile(lines.join('\n'), `${activeDeck.title.replace(/[^a-z0-9]+/gi, '_')}_MCQs.txt`);
+}
+
+/* --- 4B. 3D Flashcards --- */
+let cardIdx = 0, cardKnown = 0;
+
+function gradeFlashcard(delta) {
+  const c = activeDeck.cards[cardIdx];
+  if (c) {
+    c.box = Math.max(0, Math.min(3, (c.box || 0) + delta));
+    save();
+  }
+  if (delta > 0) cardKnown++;
+  cardIdx++;
+  renderLabCards();
+}
+
+function renderLabCards() {
+  const d = activeDeck;
+  if (!d.cards.length) {
+    $('labContent').innerHTML = '<div class="surface-card">No flashcards generated for this set.</div>';
+    return;
+  }
+  if (cardIdx >= d.cards.length) {
+    reward(Math.max(5, cardKnown * 3));
+    $('labContent').innerHTML = `
+      <div class="surface-card" style="text-align:center;padding:38px 24px">
+        <div class="display" style="font-size:44px;font-weight:800;color:var(--accent)">${cardKnown}/${d.cards.length}</div>
+        <h3 style="margin:6px 0">Flashcards Reviewed</h3>
+        <p style="color:var(--mute);font-size:14px;margin-bottom:18px">Mastery levels updated across your deck.</p>
+        <button class="btn" onclick="cardIdx=0;cardKnown=0;renderLabCards()">Review Again</button>
+      </div>`;
+    return;
+  }
+  if (cardIdx === 0) cardKnown = 0;
+  const c = d.cards[cardIdx];
+  const box = c.box || 0;
+  const statusLabel = box >= 2 ? 'Mastered' : box === 1 ? 'Learning' : 'New';
+
+  $('labContent').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);margin-bottom:8px">
+      <span>Card ${cardIdx + 1} of ${d.cards.length} · Space or Enter to flip · ← / → to grade</span>
+      <button class="btn secondary sm" onclick="activeDeck.cards=shuffle(activeDeck.cards);cardIdx=0;renderLabCards()">Shuffle</button>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc-card" id="activeFlashcard" onclick="this.classList.toggle('flipped')" role="button" tabindex="0">
+        <div class="fc-face">
+          <span class="fc-hint">Prompt · Click to flip</span>
+          <span class="mastery-pill ${box >= 2 ? 'mastered' : ''}">${statusLabel}</span>
+          ${esc(c.q)}
+        </div>
+        <div class="fc-face back">
+          <span class="fc-hint">Answer</span>
+          ${esc(c.a)}
+        </div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <button class="btn secondary full" onclick="gradeFlashcard(-1)">Review Again Later</button>
+      <button class="btn full" onclick="gradeFlashcard(1)">Got It ✓</button>
+    </div>
+  `;
+}
+
+document.addEventListener('keydown', e => {
+  if (currentRoute !== 'lab' || labTab !== 'cards') return;
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+  const fc = $('activeFlashcard');
+  if (!fc) return;
+  if (e.code === 'Space' || e.key === 'Enter') {
+    e.preventDefault();
+    fc.classList.toggle('flipped');
+  } else if (e.key === 'ArrowRight') {
+    gradeFlashcard(1);
+  } else if (e.key === 'ArrowLeft') {
+    gradeFlashcard(-1);
+  }
+});
+
+/* --- 4C. Active Recall Cloze --- */
+let clozeIdx = 0, clozeScore = 0;
+function renderLabCloze() {
+  const items = activeDeck.cards.filter(c => c.ans && c.q.includes('_____'));
+  if (!items.length) {
+    $('labContent').innerHTML = '<div class="surface-card">No fill-in-the-blank prompts available for this study set.</div>';
+    return;
+  }
+  if (clozeIdx >= items.length) {
+    const pct = Math.round((clozeScore / items.length) * 100);
+    reward(Math.max(5, clozeScore * 8));
+    $('labContent').innerHTML = `
+      <div class="surface-card" style="text-align:center;padding:38px 24px">
+        <div class="display" style="font-size:44px;font-weight:800;color:var(--accent)">${pct}%</div>
+        <h3 style="margin:6px 0">${clozeScore} of ${items.length} Recalled</h3>
+        <button class="btn" style="margin-top:16px" onclick="clozeIdx=0;clozeScore=0;renderLabCloze()">Practice Again</button>
+      </div>`;
+    return;
+  }
+  const item = items[clozeIdx];
+  $('labContent').innerHTML = `
+    <div class="surface-card">
+      <div style="font-size:12.5px;font-weight:600;color:var(--mute);margin-bottom:10px">Recall Prompt ${clozeIdx + 1} of ${items.length}</div>
+      <h3 style="font-size:17.5px;margin-bottom:16px;line-height:1.5">${esc(item.q)}</h3>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <input type="text" id="clozeGuessInput" placeholder="Type the missing term…" style="flex:1;min-width:200px" onkeydown="if(event.key==='Enter')checkClozeAnswer()">
+        <button class="btn secondary sm" onclick="toast('Hint: starts with &quot;${esc(item.ans[0])}&quot; (${item.ans.length} letters)')">Hint</button>
+        <button class="btn" id="clozeCheckBtn" onclick="checkClozeAnswer()">Check Answer</button>
+      </div>
+      <div id="clozeFeedback" style="margin-top:14px"></div>
+    </div>
+  `;
+  setTimeout(() => $('clozeGuessInput')?.focus(), 40);
+}
+
+function checkClozeAnswer() {
+  const items = activeDeck.cards.filter(c => c.ans && c.q.includes('_____'));
+  const item = items[clozeIdx];
+  const inp = $('clozeGuessInput');
+  const btn = $('clozeCheckBtn');
+  if (!inp || btn.disabled) return;
+
+  const guess = inp.value.trim().toLowerCase();
+  const target = item.ans.trim().toLowerCase();
+  const ok = guess === target || (guess.length >= 4 && target.includes(guess));
+  if (ok) clozeScore++;
+
+  inp.disabled = true;
+  btn.disabled = true;
+  $('clozeFeedback').innerHTML = `
+    <div style="padding:12px 14px;border-radius:10px;background:${ok ? 'var(--emerald-soft)' : 'var(--rose-soft)'};font-size:14px;margin-bottom:12px">
+      <strong>${ok ? '✓ Correct!' : '✗ Expected: ' + esc(item.ans)}</strong> — ${esc(item.a)}
+    </div>
+    <button class="btn full" onclick="clozeIdx++;renderLabCloze()">
+      ${clozeIdx + 1 >= items.length ? 'Finish Recall Drill' : 'Next Prompt →'}
+    </button>
+  `;
+}
+
+/* --- 4D. Summary & Key Terms + Web Speech TTS --- */
+let isSpeakingTts = false;
+function toggleReadAloudSummary() {
+  if (!('speechSynthesis' in window)) return toast('Text-to-Speech is not supported in this browser');
+  if (isSpeakingTts) {
+    window.speechSynthesis.cancel();
+    isSpeakingTts = false;
+    renderLabSummary();
+    return;
+  }
+  const utt = new SpeechSynthesisUtterance(activeDeck.summary.join('. '));
+  utt.onend = () => {
+    isSpeakingTts = false;
+    if (currentRoute === 'lab' && labTab === 'summary') renderLabSummary();
+  };
+  isSpeakingTts = true;
+  window.speechSynthesis.speak(utt);
+  renderLabSummary();
+}
+
+function renderLabSummary() {
+  const d = activeDeck;
+  $('labContent').innerHTML = `
+    <div class="surface-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px" class="noprint">
+        <h3 style="font-size:16px">Key Summary Points</h3>
+        <div style="display:flex;gap:8px">
+          <button class="btn secondary sm" onclick="toggleReadAloudSummary()">${isSpeakingTts ? '⏹ Stop Audio' : '🔊 Read Aloud'}</button>
+          <button class="btn secondary sm" onclick="copyText(activeDeck.summary.map(s=>'• '+s).join('\\n'), 'Summary copied')">Copy Summary</button>
+        </div>
+      </div>
+      ${d.summary.map((s, i) => `
+        <div style="padding:11px 0;${i ? 'border-top:1px solid var(--line)' : ''};font-size:15px">${esc(s)}</div>
+      `).join('')}
+      ${(d.terms && d.terms.length) ? `
+        <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">
+          <div style="font-size:12.5px;font-weight:700;color:var(--mute);margin-bottom:8px">KEY TERMS</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            ${d.terms.slice(0, 12).map(t => `<span class="chip-tag">${esc(t)}</span>`).join('')}
+          </div>
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+/* --- 4E. Audio Overview / "Podcast Mode" (2-Host Alex & Dr. Sam) --- */
+let podcastPlaying = false, podcastLineIdx = 0, podcastRate = 1.0, podcastRewarded = false;
+
+function buildOfflinePodcastScript(deck) {
+  const lines = deck.summary.length ? deck.summary : [deck.rawText || deck.title];
+  const t1 = deck.terms?.[0] || 'the core mechanism';
+  const t2 = deck.terms?.[1] || 'how it works in practice';
+  const script = [
+    { speaker: 'Alex', text: `Welcome back! Today we are breaking down ${deck.title}. If I'm starting from scratch, what's the big picture?` },
+    { speaker: 'Dr. Sam', text: `Great question, Alex. At its core, ${lines[0]}` }
+  ];
+  lines.slice(1, 5).forEach((s, i) => {
+    if (i % 2 === 0) {
+      script.push({ speaker: 'Alex', text: `That makes sense. How does ${i === 0 ? t1 : t2} fit into this?` });
+      script.push({ speaker: 'Dr. Sam', text: s });
+    } else {
+      script.push({ speaker: 'Dr. Sam', text: `And here's a crucial detail for exams: ${s}` });
+    }
+  });
+  script.push({ speaker: 'Alex', text: `Super clear. Quick recap before we quiz ourselves—focus on the relationships between terms and don't mix up definitions.` });
+  script.push({ speaker: 'Dr. Sam', text: `Spot on. Ready to test your memory in the MCQ or Feynman tabs whenever you are!` });
+  return script;
+}
+
+async function generatePodcastScript(forceNew = false) {
+  if (!forceNew && Array.isArray(activeDeck.podcast) && activeDeck.podcast.length) return activeDeck.podcast;
+  const btn = $('genPodcastBtn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Writing episode…'; }
+
+  const schema = {
+    type: 'ARRAY',
+    items: {
+      type: 'OBJECT',
+      properties: {
+        speaker: { type: 'STRING' },
+        text: { type: 'STRING' }
+      },
+      required: ['speaker', 'text']
+    }
+  };
+  const prompt = `Write a lively, educational 6-to-8-turn two-host study podcast episode about "${activeDeck.title}".
+Host 1 is "Alex" (curious student asking smart questions). Host 2 is "Dr. Sam" (clear, engaging tutor giving intuitive explanations).
+Base everything strictly on these notes:\n\n${(activeDeck.rawText || activeDeck.summary.join('\n')).slice(0, 3000)}`;
+
+  try {
+    const res = await callGemini({
+      prompt,
+      systemInstruction: 'Create natural, concise two-host study podcast dialogue.',
+      schema
+    });
+    if (Array.isArray(res) && res.length >= 4) {
+      activeDeck.podcast = res;
+      save();
+      return res;
+    }
+  } catch (e) {}
+
+  activeDeck.podcast = buildOfflinePodcastScript(activeDeck);
+  save();
+  return activeDeck.podcast;
+}
+
+function stopPodcastPlayback() {
+  podcastPlaying = false;
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+}
+
+function playPodcastFrom(idx = 0) {
+  const script = activeDeck.podcast || [];
+  if (!script.length) return;
+  if (!('speechSynthesis' in window)) {
+    podcastPlaying = true;
+    podcastLineIdx = idx;
+    renderLabPodcast();
+    toast('Showing live transcript (browser TTS unavailable)');
+    return;
+  }
+  window.speechSynthesis.cancel();
+  podcastPlaying = true;
+  podcastLineIdx = idx;
+  renderLabPodcast();
+
+  const voices = window.speechSynthesis.getVoices();
+  const speakStep = (i) => {
+    if (!podcastPlaying || currentRoute !== 'lab' || labTab !== 'podcast' || i >= script.length) {
+      podcastPlaying = false;
+      if (i >= script.length && !podcastRewarded) {
+        podcastRewarded = true;
+        reward(15);
+      }
+      if (currentRoute === 'lab' && labTab === 'podcast') renderLabPodcast();
+      return;
+    }
+    podcastLineIdx = i;
+    renderLabPodcast();
+
+    const turn = script[i];
+    const utt = new SpeechSynthesisUtterance(turn.text);
+    utt.rate = podcastRate;
+    if (turn.speaker.toLowerCase().includes('alex')) {
+      utt.pitch = 1.12;
+      if (voices[0]) utt.voice = voices[0];
+    } else {
+      utt.pitch = 0.92;
+      if (voices[1]) utt.voice = voices[1];
+    }
+    utt.onend = () => speakStep(i + 1);
+    utt.onerror = () => { podcastPlaying = false; renderLabPodcast(); };
+    window.speechSynthesis.speak(utt);
+  };
+
+  speakStep(idx);
+}
+
+function renderLabPodcast() {
+  const script = activeDeck.podcast || buildOfflinePodcastScript(activeDeck);
+  if (!activeDeck.podcast) activeDeck.podcast = script;
+
+  $('labContent').innerHTML = `
+    <div class="surface-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--line)">
+        <div>
+          <h3 style="font-size:17px">🎧 Audio Overview — Alex &amp; Dr. Sam</h3>
+          <p style="font-size:13px;color:var(--mute)">Two-host conversational study breakdown. Click any line to jump in.</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <select aria-label="Playback speed" style="width:auto;padding:6px 10px" onchange="podcastRate=parseFloat(this.value);if(podcastPlaying)playPodcastFrom(podcastLineIdx)">
+            ${[0.9, 1.0, 1.25, 1.5].map(r => `<option value="${r}" ${podcastRate === r ? 'selected' : ''}>${r}x Speed</option>`).join('')}
+          </select>
+          ${!podcastPlaying
+            ? `<button class="btn sm" onclick="playPodcastFrom(podcastLineIdx)">▶ Play Episode</button>`
+            : `<button class="btn rose sm" onclick="stopPodcastPlayback();renderLabPodcast()">⏹ Stop</button>`
+          }
+          <button class="btn secondary sm" id="genPodcastBtn" onclick="generatePodcastScript(true).then(()=>{podcastLineIdx=0;renderLabPodcast();toast('New podcast script generated')})">New Script</button>
+        </div>
+      </div>
+
+      <div>
+        ${script.map((line, i) => {
+          const isHostA = line.speaker.toLowerCase().includes('alex');
+          return `
+            <div class="pod-line ${podcastPlaying && podcastLineIdx === i ? 'active' : ''}" onclick="playPodcastFrom(${i})">
+              <div class="pod-speaker" style="color:${isHostA ? 'var(--accent)' : 'var(--emerald)'}">${esc(line.speaker)}</div>
+              <div style="font-size:14.5px">${esc(line.text)}</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+/* --- 4F. Feynman "Explain It Back" Grader --- */
+let feynmanPromptIdx = 0, feynmanInputText = '', feynmanReport = null, feynmanRec = null, feynmanListening = false;
+
+function stopFeynmanMic() {
+  feynmanListening = false;
+  if (feynmanRec) {
+    try { feynmanRec.stop(); } catch (e) {}
+    feynmanRec = null;
+  }
+}
+
+function toggleFeynmanMic() {
+  if (feynmanListening) {
+    stopFeynmanMic();
+    renderLabFeynman();
+    return;
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return toast('Voice dictation is not supported in this browser');
+  const rec = new SR();
+  rec.lang = 'en-US';
+  rec.interimResults = true;
+  const startTxt = feynmanInputText;
+  rec.onresult = (e) => {
+    let t = '';
+    for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript + ' ';
+    feynmanInputText = (startTxt + (startTxt ? ' ' : '') + t).trim();
+    const el = $('feynmanBox');
+    if (el) el.value = feynmanInputText;
+  };
+  rec.onend = () => { feynmanListening = false; renderLabFeynman(); };
+  feynmanRec = rec;
+  feynmanListening = true;
+  try { rec.start(); renderLabFeynman(); } catch (e) { feynmanListening = false; }
+}
+
+function getFeynmanConcepts() {
+  const terms = activeDeck.terms?.length ? activeDeck.terms : [activeDeck.title];
+  return terms.slice(0, 8);
+}
+
+function offlineFeynmanGrade(concept, explanation, sourceText) {
+  const expWords = toks(explanation);
+  const srcKw = getKeywords(sourceText, 12);
+  const matched = srcKw.filter(k => expWords.includes(k));
+  const missed = srcKw.filter(k => !expWords.includes(k)).slice(0, 4);
+  const coverage = Math.min(100, Math.round((matched.length / Math.max(2, Math.min(5, srcKw.length))) * 100));
+  const avgLen = expWords.length / Math.max(1, explanation.split(/[.!?]+/).filter(Boolean).length);
+  const simplicity = avgLen > 24 ? 65 : 88;
+  const depth = Math.min(100, Math.max(30, expWords.length * 4));
+  const overall = Math.round(coverage * 0.45 + simplicity * 0.3 + depth * 0.25);
+
+  const jargon = expWords.filter(w => w.length >= 11 && !['explanation', 'understand', 'important'].includes(w)).slice(0, 4);
+
+  return {
+    overallScore: overall,
+    coverage,
+    simplicity,
+    depth,
+    feedback: overall >= 75
+      ? `Strong plain-English explanation of "${concept}". You captured key ideas clearly.`
+      : `Good start explaining "${concept}"! Try breaking down complex terms into everyday examples and covering missing facts.`,
+    jargon,
+    missedFacts: missed
+  };
+}
+
+async function gradeFeynmanExplanation() {
+  const concept = getFeynmanConcepts()[feynmanPromptIdx] || activeDeck.title;
+  const exp = ($('feynmanBox')?.value || '').trim();
+  feynmanInputText = exp;
+  if (exp.length < 15) return toast('Write or speak at least a sentence explaining the concept');
+
+  const btn = $('gradeFeynmanBtn');
+  btn.disabled = true;
+  btn.textContent = 'Grading explanation…';
+
+  const schema = {
+    type: 'OBJECT',
+    properties: {
+      overallScore: { type: 'INTEGER' },
+      coverage: { type: 'INTEGER' },
+      simplicity: { type: 'INTEGER' },
+      depth: { type: 'INTEGER' },
+      feedback: { type: 'STRING' },
+      jargon: { type: 'ARRAY', items: { type: 'STRING' } },
+      missedFacts: { type: 'ARRAY', items: { type: 'STRING' } }
+    },
+    required: ['overallScore', 'coverage', 'simplicity', 'depth', 'feedback', 'jargon', 'missedFacts']
+  };
+
+  const prompt = `Grade a student's Feynman "explain like I'm 12" explanation of "${concept}".
+Source Notes:\n${(activeDeck.rawText || activeDeck.summary.join('\n')).slice(0, 2200)}
+
+Student Explanation:\n${exp}
+
+Score overallScore, coverage, simplicity, depth (0-100), write constructive feedback, list any unsimplified jargon words, and list 2-3 missedFacts from the notes.`;
+
+  try {
+    feynmanReport = await callGemini({
+      prompt,
+      systemInstruction: 'You are a Feynman learning coach evaluating clarity, accuracy, and simple language.',
+      schema
+    });
+  } catch (e) {
+    feynmanReport = offlineFeynmanGrade(concept, exp, activeDeck.rawText || activeDeck.summary.join(' '));
+  }
+
+  reward(12);
+  renderLabFeynman();
+}
+
+function renderLabFeynman() {
+  const concepts = getFeynmanConcepts();
+  const concept = concepts[feynmanPromptIdx] || activeDeck.title;
+
+  $('labContent').innerHTML = `
+    <div class="surface-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+        <span class="chip-tag">Concept ${feynmanPromptIdx + 1} of ${concepts.length}</span>
+        <div style="display:flex;gap:6px">
+          <button class="btn secondary sm" onclick="feynmanPromptIdx=(feynmanPromptIdx-1+${concepts.length})%${concepts.length};feynmanReport=null;feynmanInputText='';renderLabFeynman()">← Prev</button>
+          <button class="btn secondary sm" onclick="feynmanPromptIdx=(feynmanPromptIdx+1)%${concepts.length};feynmanReport=null;feynmanInputText='';renderLabFeynman()">Next Concept →</button>
+        </div>
+      </div>
+
+      <h3 style="font-size:19px;margin-bottom:6px">Explain “${esc(concept)}” in simple words</h3>
+      <p style="font-size:13.5px;color:var(--mute);margin-bottom:14px">Teach it as if explaining to a curious 12-year-old—no hand-waving or unexplained jargon.</p>
+
+      <textarea class="note-area" id="feynmanBox" style="min-height:140px;margin-bottom:12px" placeholder="Type your plain-English explanation here or tap Dictate with Mic…" oninput="feynmanInputText=this.value">${esc(feynmanInputText)}</textarea>
+
+      <div class="grid-2">
+        <button class="btn secondary full" onclick="toggleFeynmanMic()">${feynmanListening ? '⏹ Stop Dictation' : '🎙️ Dictate with Mic'}</button>
+        <button class="btn full" id="gradeFeynmanBtn" onclick="gradeFeynmanExplanation()">Grade My Explanation</button>
+      </div>
+    </div>
+
+    ${feynmanReport ? `
+      <div class="surface-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase">Feynman Score</div>
+            <div class="display" style="font-size:32px;font-weight:800;color:var(--accent)">${feynmanReport.overallScore}/100</div>
+          </div>
+          <div style="display:flex;gap:14px;font-size:13px;color:var(--ink-soft)">
+            <span>Coverage: <strong>${feynmanReport.coverage}%</strong></span>
+            <span>Simplicity: <strong>${feynmanReport.simplicity}%</strong></span>
+            <span>Depth: <strong>${feynmanReport.depth}%</strong></span>
+          </div>
+        </div>
+
+        <p style="font-size:14.5px;margin-bottom:14px">${esc(feynmanReport.feedback)}</p>
+
+        ${(feynmanReport.jargon && feynmanReport.jargon.length) ? `
+          <div style="margin-bottom:12px">
+            <div style="font-size:12.5px;font-weight:700;color:var(--amber);margin-bottom:6px">JARGON TO SIMPLIFY</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              ${feynmanReport.jargon.map(j => `<span style="padding:3px 9px;border-radius:6px;background:var(--amber-soft);color:var(--amber);font-size:12.5px;font-weight:600">${esc(j)}</span>`).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        ${(feynmanReport.missedFacts && feynmanReport.missedFacts.length) ? `
+          <div>
+            <div style="font-size:12.5px;font-weight:700;color:var(--rose);margin-bottom:6px">KEY POINTS TO INCLUDE</div>
+            <ul style="padding-left:18px;font-size:13.5px;color:var(--ink-soft)">
+              ${feynmanReport.missedFacts.map(mf => `<li>${esc(mf)}</li>`).join('')}
+            </ul>
+          </div>
+        ` : ''}
+      </div>
+    ` : ''}
+  `;
+}
+
+/* --- 4G. Interactive SVG Radial Concept Mind Map --- */
+let selectedMapNode = null;
+
+function buildMapBranches() {
+  const terms = (activeDeck.terms || []).slice(0, 6);
+  const sum = activeDeck.summary || [];
+  const items = terms.length ? terms : ['Core Idea', 'Key Process', 'Evidence', 'Applications'];
+  return items.map((label, i) => {
+    const matchSent = sum.find(s => new RegExp('\\b' + label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(s))
+      || sum[i % Math.max(1, sum.length)]
+      || `Key study concept related to ${label} in ${activeDeck.title}.`;
+    return { id: i, label, detail: matchSent };
+  });
+}
+
+function selectMindMapNode(idx) {
+  selectedMapNode = idx;
+  renderLabMindMap();
+}
+
+function renderLabMindMap() {
+  const branches = buildMapBranches();
+  const cx = 360, cy = 190, rx = 225, ry = 125;
+
+  const nodesSvg = branches.map((b, i) => {
+    const angle = -Math.PI / 2 + (i * 2 * Math.PI) / branches.length;
+    const nx = Math.round(cx + rx * Math.cos(angle));
+    const ny = Math.round(cy + ry * Math.sin(angle));
+    const isSel = selectedMapNode === i;
+    return `
+      <line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="${isSel ? '#4f46e5' : '#94a3b8'}" stroke-width="${isSel ? '2.5' : '1.6'}" stroke-dasharray="${isSel ? '0' : '4 3'}"/>
+      <g style="cursor:pointer" onclick="selectMindMapNode(${i})">
+        <rect x="${nx - 66}" y="${ny - 20}" width="132" height="40" rx="10" fill="${isSel ? '#4f46e5' : '#ffffff'}" stroke="${isSel ? '#4f46e5' : '#cbd5e1'}" stroke-width="1.8"/>
+        <text x="${nx}" y="${ny + 5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${isSel ? '#ffffff' : '#0f172a'}">${esc(b.label.slice(0, 16))}</text>
+      </g>
+    `;
+  }).join('');
+
+  const activeB = selectedMapNode !== null ? branches[selectedMapNode] : null;
+
+  $('labContent').innerHTML = `
+    <div class="surface-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+        <div>
+          <h3 style="font-size:16px">🗺️ Interactive Concept Mind Map</h3>
+          <p style="font-size:13px;color:var(--mute)">Click any branch node to inspect its note summary and launch a targeted quiz.</p>
+        </div>
+        ${activeB ? `<button class="btn sm" onclick="labTab='mcq';resetMcqSession(activeDeck.quiz);renderLab()">Practice Quiz →</button>` : ''}
+      </div>
+
+      <div style="width:100%;overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px">
+        <svg viewBox="0 0 720 380" style="width:100%;min-width:520px;height:auto;display:block" role="img" aria-label="Concept mind map">
+          ${nodesSvg}
+          <g style="cursor:pointer" onclick="selectMindMapNode(null)">
+            <rect x="${cx - 88}" y="${cy - 26}" width="176" height="52" rx="14" fill="#4f46e5"/>
+            <text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="13.5" font-weight="800" fill="#ffffff">${esc(activeDeck.title.slice(0, 22))}</text>
+          </g>
+        </svg>
+      </div>
+
+      <div style="margin-top:16px;padding:14px 16px;border-radius:11px;background:var(--subtle);font-size:14px">
+        ${activeB
+          ? `<strong>${esc(activeB.label)}:</strong> ${esc(activeB.detail)}`
+          : `<strong>Central Topic — ${esc(activeDeck.title)}:</strong> Select a surrounding concept node to view its specific note excerpt.`
+        }
+      </div>
+    </div>
+  `;
+}
+
+/* --- 4H. Diagram Image Occlusion --- */
+let occQuizMode = false, occHiddenIdx = 0, occDrawing = false, occStartX = 0, occStartY = 0;
+
+function handleOcclusionUpload(file) {
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    activeDeck.occlusion = { imgSrc: r.result, boxes: [] };
+    occQuizMode = false;
+    save();
+    renderLabOcclusion();
+    toast('Diagram loaded — drag over labels to create hide-boxes');
+  };
+  r.readAsDataURL(file);
+}
+
+function startOccDraw(e) {
+  if (occQuizMode || !activeDeck.occlusion?.imgSrc) return;
+  const stage = $('occStage');
+  if (!stage || e.target.classList.contains('occ-box')) return;
+  const rect = stage.getBoundingClientRect();
+  const pt = e.touches ? e.touches[0] : e;
+  occDrawing = true;
+  occStartX = Math.max(0, Math.min(100, ((pt.clientX - rect.left) / rect.width) * 100));
+  occStartY = Math.max(0, Math.min(100, ((pt.clientY - rect.top) / rect.height) * 100));
+}
+
+function endOccDraw(e) {
+  if (!occDrawing) return;
+  occDrawing = false;
+  const stage = $('occStage');
+  if (!stage) return;
+  const rect = stage.getBoundingClientRect();
+  const pt = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0] : e;
+  const endX = Math.max(0, Math.min(100, ((pt.clientX - rect.left) / rect.width) * 100));
+  const endY = Math.max(0, Math.min(100, ((pt.clientY - rect.top) / rect.height) * 100));
+
+  const x = Math.min(occStartX, endX);
+  const y = Math.min(occStartY, endY);
+  const w = Math.abs(endX - occStartX);
+  const h = Math.abs(endY - occStartY);
+
+  if (w > 4 && h > 3) {
+    activeDeck.occlusion.boxes.push({ x, y, w, h, revealed: false });
+    save();
+    renderLabOcclusion();
+  }
+}
+
+function toggleOccBox(idx) {
+  const b = activeDeck.occlusion?.boxes?.[idx];
+  if (!b) return;
+  b.revealed = !b.revealed;
+  renderLabOcclusion();
+}
+
+function nextOccQuizBox() {
+  const boxes = activeDeck.occlusion?.boxes || [];
+  if (!boxes.length) return;
+  occHiddenIdx = (occHiddenIdx + 1) % boxes.length;
+  boxes.forEach((b, i) => { b.revealed = i !== occHiddenIdx; });
+  renderLabOcclusion();
+}
+
+function renderLabOcclusion() {
+  const occ = activeDeck.occlusion || { imgSrc: '', boxes: [] };
+  $('labContent').innerHTML = `
+    <div class="surface-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+        <div>
+          <h3 style="font-size:16px">🖼️ Diagram Image Occlusion</h3>
+          <p style="font-size:13px;color:var(--mute)">${occQuizMode ? 'Quiz mode: tap a box to reveal/hide its label.' : 'Upload a labeled diagram and drag over labels to mask them.'}</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <label class="btn secondary sm" style="cursor:pointer">Upload Diagram<input type="file" accept="image/*" hidden onchange="handleOcclusionUpload(this.files[0])"></label>
+          ${occ.imgSrc ? `
+            <button class="btn sm ${occQuizMode ? 'emerald' : ''}" onclick="occQuizMode=!occQuizMode;occHiddenIdx=0;if(occQuizMode){nextOccQuizBox()}else{activeDeck.occlusion.boxes.forEach(b=>b.revealed=false);renderLabOcclusion()}">
+              ${occQuizMode ? 'Exit Quiz Mode' : 'Start Quiz Mode'}
+            </button>
+            ${occQuizMode ? `<button class="btn secondary sm" onclick="nextOccQuizBox()">Next Box →</button>` : `<button class="btn secondary sm" onclick="activeDeck.occlusion.boxes=[];save();renderLabOcclusion()">Clear Boxes</button>`}
+          ` : ''}
+        </div>
+      </div>
+
+      ${!occ.imgSrc ? `
+        <div style="padding:36px 20px;text-align:center;border:1.5px dashed var(--line);border-radius:12px;color:var(--mute);font-size:14px">
+          Upload a diagram, anatomy chart, circuit schematic, or map to create interactive occlusion cards.
+        </div>
+      ` : `
+        <div style="text-align:center">
+          <div class="occ-stage" id="occStage" onmousedown="startOccDraw(event)" onmouseup="endOccDraw(event)" ontouchstart="startOccDraw(event)" ontouchend="endOccDraw(event)">
+            <img src="${occ.imgSrc}" alt="Study diagram">
+            ${occ.boxes.map((b, i) => `
+              <div class="occ-box ${b.revealed ? 'revealed' : ''}" style="left:${b.x}%;top:${b.y}%;width:${b.w}%;height:${b.h}%" onclick="event.stopPropagation();toggleOccBox(${i})">
+                ${b.revealed ? 'Shown' : `#${i + 1}`}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `}
+    </div>
+  `;
+}
+
+/* =====================================================================
+   5. STUDY TOOLS TAB (Pomodoro, Ambient Audio, Scratchpad + Smart Exam Planner)
+   ===================================================================== */
+let pomoSec = 25 * 60, pomoMode = 'Focus', pomoInt = null;
+function setPomoPreset(mins, mode) {
+  clearInterval(pomoInt);
+  pomoInt = null;
+  pomoSec = mins * 60;
+  pomoMode = mode;
+  if (currentRoute === 'tools') renderTools();
+}
+
+function togglePomoTimer() {
+  if (pomoInt) {
+    clearInterval(pomoInt);
+    pomoInt = null;
+  } else {
+    pomoInt = setInterval(() => {
+      pomoSec--;
+      if (pomoSec <= 0) {
+        clearInterval(pomoInt);
+        pomoInt = null;
+        if (pomoMode === 'Focus') {
+          reward(25);
+          toast('Focus session complete! +25 XP');
+          setPomoPreset(5, 'Break');
+        } else {
+          toast('Break finished! Ready to focus.');
+          setPomoPreset(25, 'Focus');
+        }
+      }
+      const el = $('pomoTimeEl');
+      if (el) el.textContent = fmtClock(pomoSec);
+    }, 1000);
+  }
+  renderTools();
+}
+
+const fmtClock = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+
+let actx = null, soundNode = null, soundState = 'off';
+function toggleSoundscape(type) {
+  if (soundNode) {
+    try { soundNode.stop(); soundNode.disconnect(); } catch (e) {}
+    soundNode = null;
+  }
+  if (soundState === type || type === 'off') {
+    soundState = 'off';
+    if (currentRoute === 'tools') renderTools();
+    return;
+  }
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const gain = actx.createGain();
+    gain.gain.value = 0.1;
+    gain.connect(actx.destination);
+
+    if (type === 'beta') {
+      const o1 = actx.createOscillator(), o2 = actx.createOscillator();
+      o1.frequency.value = 174;
+      o2.frequency.value = 188;
+      o1.connect(gain);
+      o2.connect(gain);
+      o1.start();
+      o2.start();
+      soundNode = { stop: () => { o1.stop(); o2.stop(); }, disconnect: () => { o1.disconnect(); o2.disconnect(); } };
+    } else {
+      const len = actx.sampleRate * 2;
+      const buf = actx.createBuffer(1, len, actx.sampleRate);
+      const out = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        out[i] = type === 'brown' ? ((last + 0.02 * w) / 1.02) * 3.0 : ((last + 0.08 * w) / 1.08) * 1.5;
+        last = out[i] / (type === 'brown' ? 3.0 : 1.5);
+      }
+      const src = actx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      src.connect(gain);
+      src.start();
+      soundNode = src;
+    }
+    soundState = type;
+  } catch (e) {
+    toast('Audio playback blocked by browser');
+  }
+  if (currentRoute === 'tools') renderTools();
+}
+
+/* --- Smart Exam Countdown & Spaced Study Planner --- */
+function generateExamPlan() {
+  const name = ($('examNameInput')?.value || 'Final Exam').trim();
+  const dateStr = $('examDateInput')?.value || '';
+  const mins = parseInt($('examMinsInput')?.value, 10) || 45;
+  const deckTitle = $('examDeckSelect')?.value || (S.decks[0]?.title || 'Core Syllabus');
+
+  if (!dateStr) return toast('Pick an exam target date first');
+  const startMs = new Date(today() + 'T00:00:00').getTime();
+  const endMs = new Date(dateStr + 'T00:00:00').getTime();
+  const diffDays = Math.max(1, Math.min(14, Math.ceil((endMs - startMs) / 864e5)));
+
+  const phases = [
+    'Concept Overview & Summary Read',
+    '3D Flashcards & Active Recall Drill',
+    'Spaced Review + Feynman Teach-Back',
+    'Timed MCQ Practice & Mistake Audit'
+  ];
+
+  const tasks = [];
+  for (let d = 0; d < diffDays; d++) {
+    const taskDate = new Date(startMs + d * 864e5).toISOString().slice(0, 10);
+    const phase = d === diffDays - 1
+      ? 'Final Light Recap & Formula Check'
+      : phases[d % phases.length];
+    tasks.push({
+      id: 't' + d,
+      date: taskDate,
+      label: `${phase} — ${deckTitle}`,
+      mins,
+      done: false
+    });
+  }
+
+  S.examPlan = { name, date: dateStr, mins, deckTitle, tasks };
+  save();
+  renderTools();
+  toast(`Created ${diffDays}-day spaced study schedule`);
+}
+
+function toggleExamTask(id) {
+  if (!S.examPlan?.tasks) return;
+  const t = S.examPlan.tasks.find(x => x.id === id);
+  if (t) {
+    t.done = !t.done;
+    if (t.done) reward(10);
+    else save();
+    renderTools();
+  }
+}
+
+function renderTools() {
+  const plan = S.examPlan;
+  const daysLeft = plan?.date
+    ? Math.max(0, Math.ceil((new Date(plan.date + 'T00:00:00').getTime() - new Date(today() + 'T00:00:00').getTime()) / 864e5))
+    : null;
+
+  $('canvas').innerHTML = `
+    <div class="page-header">
+      <h1>Study Tools &amp; Exam Planner</h1>
+      <p class="page-desc">Pomodoro focus timer, offline ambient audio, spaced exam countdown planner, and scratchpad.</p>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:22px">
+      <div class="surface-card" style="text-align:center">
+        <div style="display:flex;gap:6px;justify-content:center;margin-bottom:16px">
+          <button class="btn sm ${pomoMode === 'Focus' ? '' : 'secondary'}" onclick="setPomoPreset(25,'Focus')">25m Focus</button>
+          <button class="btn sm ${pomoMode === 'Break' ? '' : 'secondary'}" onclick="setPomoPreset(5,'Break')">5m Break</button>
+          <button class="btn sm ${pomoMode === 'Long' ? '' : 'secondary'}" onclick="setPomoPreset(15,'Long')">15m Long</button>
+        </div>
+        <div style="font-size:13px;color:var(--mute)">${pomoMode} Session</div>
+        <div class="mono" id="pomoTimeEl" style="font-size:46px;font-weight:600;margin:8px 0 18px">${fmtClock(pomoSec)}</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn" style="flex:1" onclick="togglePomoTimer()">${pomoInt ? 'Pause' : 'Start Timer'}</button>
+          <button class="btn secondary" onclick="setPomoPreset(pomoMode==='Focus'?25:pomoMode==='Break'?5:15, pomoMode)">Reset</button>
+        </div>
+      </div>
+
+      <div class="surface-card">
+        <h3 style="font-size:16px;margin-bottom:4px">Ambient Focus Audio</h3>
+        <p style="font-size:13.5px;color:var(--mute);margin-bottom:16px">Synthesized offline soundscapes to block distractions.</p>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn ${soundState === 'rain' ? '' : 'secondary'} full" onclick="toggleSoundscape('rain')">Gentle Rain ${soundState === 'rain' ? '(Playing)' : ''}</button>
+          <button class="btn ${soundState === 'brown' ? '' : 'secondary'} full" onclick="toggleSoundscape('brown')">Deep Brown Noise ${soundState === 'brown' ? '(Playing)' : ''}</button>
+          <button class="btn ${soundState === 'beta' ? '' : 'secondary'} full" onclick="toggleSoundscape('beta')">14Hz Focus Tone ${soundState === 'beta' ? '(Playing)' : ''}</button>
+          ${soundState !== 'off' ? `<button class="btn rose full" onclick="toggleSoundscape('off')">Stop Audio</button>` : ''}
+        </div>
+      </div>
+    </div>
+
+    <!-- Smart Exam Countdown & Spaced Study Planner -->
+    <div class="surface-card" style="margin-bottom:22px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+        <div>
+          <h3 style="font-size:16px">📅 Smart Exam Countdown &amp; Spaced Study Planner</h3>
+          <p style="font-size:13.5px;color:var(--mute)">Build a spaced-repetition daily checklist leading up to your exam.</p>
+        </div>
+        ${daysLeft !== null ? `<span class="chip-tag">${daysLeft} day${daysLeft === 1 ? '' : 's'} until ${esc(plan.name)}</span>` : ''}
+      </div>
+
+      <div class="grid-3 field-group">
+        <div>
+          <label class="field-label" for="examNameInput">Exam / Subject Name</label>
+          <input type="text" id="examNameInput" placeholder="e.g., Biology Midterm" value="${esc(plan?.name || '')}">
+        </div>
+        <div>
+          <label class="field-label" for="examDateInput">Exam Date</label>
+          <input type="date" id="examDateInput" value="${esc(plan?.date || '')}">
+        </div>
+        <div>
+          <label class="field-label" for="examMinsInput">Daily Study Minutes</label>
+          <input type="number" id="examMinsInput" min="15" max="360" step="15" value="${plan?.mins || 45}">
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px">
+        <select id="examDeckSelect" aria-label="Target study set" style="flex:1;min-width:200px">
+          ${S.decks.length
+            ? S.decks.map(d => `<option value="${esc(d.title)}" ${plan?.deckTitle === d.title ? 'selected' : ''}>${esc(d.title)}</option>`).join('')
+            : `<option value="Core Course Notes">Core Course Notes</option>`
+          }
+        </select>
+        <button class="btn" onclick="generateExamPlan()">Generate Study Schedule</button>
+      </div>
+
+      ${plan?.tasks?.length ? `
+        <div style="border-top:1px solid var(--line);padding-top:12px">
+          ${plan.tasks.map(t => `
+            <label style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 10px;border-radius:9px;cursor:pointer;background:${t.done ? 'var(--emerald-soft)' : 'transparent'};margin-bottom:6px">
+              <div style="display:flex;align-items:center;gap:10px">
+                <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleExamTask('${t.id}')">
+                <span style="font-size:14px;${t.done ? 'text-decoration:line-through;opacity:0.75' : ''}">${esc(t.label)}</span>
+              </div>
+              <span class="mono" style="font-size:12px;color:var(--mute)">${esc(t.date)} · ${t.mins}m</span>
+            </label>
+          `).join('')}
+        </div>
+      ` : ''}
+    </div>
+
+    <div class="surface-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3 style="font-size:16px">Quick Scratchpad</h3>
+        <span style="font-size:12px;color:var(--mute)">${currentUser ? 'Synced to cloud' : 'Auto-saved locally'}</span>
+      </div>
+      <textarea class="note-area" style="min-height:170px" placeholder="Jot down formulas, reminders, or rough outlines while studying…" oninput="S.scratchpad=this.value;save()">${esc(S.scratchpad)}</textarea>
+    </div>
+  `;
+}
+
+/* =====================================================================
+   6. PRICING PLANS TAB (Account & Billing)
+   ===================================================================== */
+function renderPricing() {
+  $('canvas').innerHTML = `
+    <div class="page-header">
+      <h1>Pricing Plans</h1>
+      <p class="page-desc">Simple, transparent pricing. Start free or unlock unlimited AI note writing, mistake audits, and MCQs.</p>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:24px">
+      <!-- Free Tier -->
+      <div class="plan-card">
+        <div>
+          <div style="font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:0.06em">Free Starter</div>
+          <div class="display" style="font-size:34px;font-weight:800;margin:8px 0 4px">$0 <span style="font-size:14px;font-weight:500;color:var(--mute)">/ forever</span></div>
+          <p style="font-size:14px;color:var(--mute)">Essential study tools for everyday revision.</p>
+          <ul class="plan-list">
+            <li><span>✓</span> ${FREE_PER_DAY} AI Note Generations &amp; Audits per day</li>
+            <li><span>✓</span> PDF, Photo &amp; Text Mistake Checker</li>
+            <li><span>✓</span> Custom MCQs, Podcast Mode, Feynman &amp; Mind Map</li>
+            <li><span>✓</span> Pomodoro Timer &amp; Exam Countdown Planner</li>
+          </ul>
+        </div>
+        <button class="btn secondary full" disabled>${S.pro ? 'Included in Pro' : 'Current Plan'}</button>
+      </div>
+
+      <!-- Pro Tier -->
+      <div class="plan-card featured">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:13px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:0.06em">Pro Scholar</span>
+            ${S.pro ? `<span class="chip-tag">Active ✓</span>` : ''}
+          </div>
+          <div class="display" style="font-size:34px;font-weight:800;margin:8px 0 4px">${PRO_PRICE}</div>
+          <p style="font-size:14px;color:var(--mute)">Unrestricted access for heavy exam prep and full courses.</p>
+          <ul class="plan-list">
+            <li><span>✓</span> <strong>Unlimited</strong> AI Note Writer &amp; Lecture captures</li>
+            <li><span>✓</span> <strong>Unlimited</strong> PDF &amp; Photo Mistake Audits</li>
+            <li><span>✓</span> <strong>Unlimited</strong> Custom MCQ &amp; Study Lab sessions</li>
+            <li><span>✓</span> Priority support via WhatsApp</li>
+          </ul>
+        </div>
+        <a class="btn full" target="_blank" rel="noopener" href="https://wa.me/${OWNER_WA}?text=${encodeURIComponent('Hi, I would like to upgrade to StudyPilot Pro Scholar.')}">
+          Get Pro Key on WhatsApp
+        </a>
+      </div>
+    </div>
+
+    <!-- License Key Activation Card -->
+    <div class="surface-card">
+      <h3 style="font-size:16px;margin-bottom:4px">Activate Pro License Key</h3>
+      <p style="font-size:13.5px;color:var(--mute);margin-bottom:14px">Already received your activation key? Enter it below to unlock Pro Scholar immediately.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <input type="text" id="licenseInput" placeholder="Enter key (e.g. PRO-DEMO-2026)" style="max-width:340px" ${S.pro ? 'disabled' : ''}>
+        <button class="btn" onclick="activateLicenseKey()" ${S.pro ? 'disabled' : ''}>${S.pro ? 'Pro Activated ✓' : 'Activate License'}</button>
+      </div>
+    </div>
+  `;
+}
+
+function activateLicenseKey() {
+  const key = ($('licenseInput').value || '').trim();
+  if (PRO_KEYS.includes(key)) {
+    S.pro = true;
+    save();
+    applyChrome();
+    renderPricing();
+    toast('Pro Scholar activated!');
+  } else {
+    toast('Invalid license key');
+  }
+}
+
+/* ---------- Utilities: Clipboard, Backup & Reset ---------- */
+function copyText(text, msg = 'Copied') {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => toast(msg)).catch(() => fallbackCopy(text, msg));
+  } else {
+    fallbackCopy(text, msg);
+  }
+}
+
+function fallbackCopy(text, msg) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+  toast(msg);
+}
+
+function downloadFile(content, filename) {
+  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function exportBackupJson() {
+  if (!S.decks.length) return toast('No study sets to export yet');
+  downloadFile(JSON.stringify(S.decks, null, 2), `StudyPilot_Backup_${today()}.json`);
+  toast('Backup downloaded');
+}
+
+function importBackupJson(file) {
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const arr = JSON.parse(r.result);
+      if (Array.isArray(arr)) {
+        S.decks = arr.concat(S.decks);
+        save();
+        navigate('dashboard');
+        toast('Study sets restored');
+      }
+    } catch (e) {
+      toast('Invalid JSON backup file');
+    }
+  };
+  r.readAsText(file);
+}
+
+let clearConfirmPending = false;
+function confirmClearData() {
+  if (!clearConfirmPending) {
+    clearConfirmPending = true;
+    toast('Click "Clear All Local Data" again within 4s to confirm');
+    setTimeout(() => { clearConfirmPending = false; }, 4000);
+    return;
+  }
+  clearConfirmPending = false;
+  closePopoverMenu();
+  S = blankState();
+  activeDeck = null;
+  save();
+  navigate('dashboard');
+  toast('All local data cleared');
+}
+
+/* Expose functions to global window for inline HTML event handlers */
+Object.assign(window, {
+  navigate,
+  toggleSidebarCollapse,
+  openMobileSidebar,
+  closeMobileSidebar,
+  togglePopoverMenu,
+  closePopoverMenu,
+  toggleTheme,
+  openAuthModal,
+  closeAuthModal,
+  signInWithGoogle,
+  submitEmailAuth,
+  signOutUser,
+  handleAuthMenuAction,
+  openDeckById,
+  deleteDeck,
+  loadDemoStudySet,
+  runNoteWriter,
+  toggleLectureMic,
+  cleanTranscriptText,
+  convertTranscriptToNotes,
+  loadSampleMistakeNotes,
+  handleDrop,
+  extractPdf,
+  extractImages,
+  extractTxt,
+  runAudit,
+  applyAuditFix,
+  applyAllAuditFixes,
+  insertConcept,
+  buildStudySetFromText,
+  resetLabTabState,
+  resetMcqSession,
+  regenerateMcqSet,
+  renderLabMcq,
+  pickMcq,
+  exportMcqsFile,
+  gradeFlashcard,
+  renderLabCards,
+  renderLabCloze,
+  checkClozeAnswer,
+  toggleReadAloudSummary,
+  generatePodcastScript,
+  stopPodcastPlayback,
+  playPodcastFrom,
+  toggleFeynmanMic,
+  gradeFeynmanExplanation,
+  selectMindMapNode,
+  handleOcclusionUpload,
+  startOccDraw,
+  endOccDraw,
+  toggleOccBox,
+  nextOccQuizBox,
+  setPomoPreset,
+  togglePomoTimer,
+  toggleSoundscape,
+  generateExamPlan,
+  toggleExamTask,
+  activateLicenseKey,
+  copyText,
+  exportBackupJson,
+  importBackupJson,
+  confirmClearData,
+  save,
+  writerData,
+  checkerData,
+  S
+});
+
+/* Initialize App */
+applyChrome();
+renderDashboard();
+initFirebaseBackend();
+</script>
+</body>
+</html>

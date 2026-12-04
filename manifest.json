@@ -6,13 +6,69 @@
   "start_url": "/StudyPilot/index.html",
   "scope": "/StudyPilot/",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "window-controls-overlay",
+    "tabbed",
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait",
   "lang": "en",
   "dir": "ltr",
   "background_color": "#ffffff",
   "theme_color": "#2563eb",
   "categories": ["education", "productivity"],
+  "launch_handler": {
+    "client_mode": ["navigate-existing", "auto"]
+  },
+  "edge_side_panel": {
+    "preferred_width": 400
+  },
+  "note_taking": {
+    "new_note_url": "/StudyPilot/index.html?action=new-note"
+  },
+  "share_target": {
+    "action": "/StudyPilot/index.html",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  },
+  "file_handlers": [
+    {
+      "action": "/StudyPilot/index.html",
+      "accept": {
+        "text/plain": [".txt", ".md"],
+        "application/pdf": [".pdf"],
+        "application/json": [".json"]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "AI Note Writer",
+      "short_name": "Write Notes",
+      "description": "Generate structured study notes from any topic",
+      "url": "/StudyPilot/index.html?tab=writer",
+      "icons": [{ "src": "/StudyPilot/icon-512.png", "sizes": "512x512" }]
+    },
+    {
+      "name": "Notes Checker",
+      "short_name": "Check Notes",
+      "description": "Audit notes, PDFs, or photos for mistakes",
+      "url": "/StudyPilot/index.html?tab=checker",
+      "icons": [{ "src": "/StudyPilot/icon-512.png", "sizes": "512x512" }]
+    },
+    {
+      "name": "MCQ & Study Lab",
+      "short_name": "Study Lab",
+      "description": "Practice flashcards, quizzes, mind maps, and podcast mode",
+      "url": "/StudyPilot/index.html?tab=lab",
+      "icons": [{ "src": "/StudyPilot/icon-512.png", "sizes": "512x512" }]
+    }
+  ],
   "icons": [
     {
       "src": "/StudyPilot/icon-512.png",

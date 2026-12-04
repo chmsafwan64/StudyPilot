@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StudyPilot AI — Clean Academic Workspace</title>
+  <title>StudyPilot AI — Academic Workspace</title>
   <meta name="theme-color" content="#2563eb" />
-  <meta name="description" content="Minimalist AI study workspace, Jauharabad campus directory, university CGPA calculator, teacher notes marketplace, playlists, and parental insights." />
+  <meta name="description" content="AI study workspace with 39+ subjects, topic bundles, notes, podcasts, past papers, paper patterns, user accounts, playlists, and parental controls." />
   <link rel="manifest" href="/StudyPilot/manifest.json" />
   <link rel="icon" type="image/png" href="/StudyPilot/icon-512.png" />
   <link rel="apple-touch-icon" href="/StudyPilot/icon-512.png" />
@@ -39,7 +39,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Layout */
     .shell { display: flex; min-height: 100vh; }
     .sidebar {
       width: 248px;
@@ -111,7 +110,7 @@
       display: grid;
       gap: 10px;
     }
-    .student-pill {
+    .account-pill {
       background: var(--surface-soft);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -121,7 +120,7 @@
 
     .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
     .topbar {
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.88);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       padding: 14px 28px;
@@ -134,7 +133,7 @@
       z-index: 30;
     }
     .container {
-      max-width: 980px;
+      max-width: 1020px;
       width: 100%;
       margin: 0 auto;
       padding: 28px 24px 64px;
@@ -143,10 +142,9 @@
     .view { display: none; }
     .view.active { display: block; }
 
-    /* Clean Hero & Cards */
     .hero {
       text-align: center;
-      padding: 24px 12px 30px;
+      padding: 18px 12px 24px;
     }
     .hero h1 {
       font-size: 28px;
@@ -157,34 +155,35 @@
     .hero p {
       color: var(--muted);
       font-size: 15px;
-      max-width: 560px;
-      margin: 0 auto 20px;
+      max-width: 600px;
+      margin: 0 auto 18px;
     }
     .prompt-box {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 14px;
+      padding: 16px;
       box-shadow: var(--shadow);
-      max-width: 720px;
+      max-width: 780px;
       margin: 0 auto;
       text-align: left;
     }
     .prompt-box textarea {
-      border: none;
-      padding: 6px 4px;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
       min-height: 76px;
-      font-size: 15px;
-      resize: none;
-      background: transparent;
+      font-size: 14px;
+      resize: vertical;
+      background: #fff;
+      border-radius: 12px;
     }
-    .prompt-box textarea:focus { outline: none; }
     .prompt-toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding-top: 10px;
+      padding-top: 12px;
+      margin-top: 12px;
       border-top: 1px solid var(--border);
       flex-wrap: wrap;
     }
@@ -303,7 +302,17 @@
       padding: 14px;
     }
 
-    /* Engaging Plans Modal */
+    .ai-detector-banner {
+      margin-top: 12px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: none;
+      text-align: left;
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -353,7 +362,6 @@
       border-radius: 999px;
     }
 
-    /* Subtle Sponsor Strip (Hidden for Paid/Pro users) */
     .sponsor-strip {
       background: var(--surface);
       border-top: 1px solid var(--border);
@@ -403,7 +411,6 @@
 </head>
 <body>
 <div class="shell">
-  <!-- Clean 5-Item Navigation (Owner Console remains completely hidden until Owner logs in) -->
   <aside id="sidebar" class="sidebar">
     <div>
       <div class="brand">
@@ -420,26 +427,28 @@
       <button class="nav-item" data-view="campus" onclick="switchView('campus')">🎓 Campus & CGPA</button>
       <button class="nav-item" data-view="parent" onclick="switchView('parent')">👨‍👩‍👧 Parent Portal</button>
 
-      <!-- Stealth Owner Navigation Item: Hidden from all non-owner users -->
       <button id="ownerNavBtn" class="nav-item" data-view="owner" onclick="switchView('owner')" style="display:none;margin-top:10px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;">
         🛡️ Owner Console
       </button>
     </div>
 
     <div class="sidebar-footer">
-      <div class="student-pill">
+      <div class="account-pill">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
           <span id="sidebarPlanBadge" class="badge badge-blue">FREE PLAN</span>
           <strong id="sidebarXp">120 XP</strong>
         </div>
-        <div id="sidebarInstBadge" style="font-weight:600;color:var(--text);margin-top:4px;">Student • Jauharabad</div>
-        <div id="sidebarQuota" style="color:var(--muted);margin-top:2px;">5 / 5 free AI credits today</div>
+        <div id="sidebarAccountEmail" style="font-weight:600;color:var(--text);margin-top:4px;word-break:break-all;">Guest Account (Not Signed In)</div>
+        <div id="sidebarInstBadge" style="color:var(--muted);font-size:11px;margin-top:2px;">Jauharabad Campus</div>
+        <div id="sidebarQuota" style="color:var(--muted);font-size:11px;margin-top:2px;">5 / 5 free AI credits today</div>
       </div>
-      <button class="btn btn-primary btn-sm" style="width:100%;" onclick="openPaymentPlansModal(null)">⚡ View Plans & Unlock</button>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="openAccountModal()">👤 Account</button>
+        <button class="btn btn-primary btn-sm" style="flex:1;" onclick="openPaymentPlansModal(null)">⚡ Plans</button>
+      </div>
     </div>
   </aside>
 
-  <!-- Main Content -->
   <div class="main">
     <header class="topbar">
       <div style="display:flex;align-items:center;gap:10px;">
@@ -447,8 +456,9 @@
         <span id="topTitle" style="font-weight:700;font-size:15px;">Home Workspace</span>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span id="topCampusChip" class="badge badge-green">📍 Jauharabad</span>
-        <button class="btn btn-secondary btn-sm" onclick="document.getElementById('fileInput').click()">📂 Import Note</button>
+        <span id="topCampusChip" class="badge badge-green">🎓 Jauharabad</span>
+        <button class="btn btn-secondary btn-sm" onclick="openAccountModal()" id="topAccountBtn">👤 Sign In / Save</button>
+        <button class="btn btn-secondary btn-sm" onclick="document.getElementById('fileInput').click()">📂 Import</button>
         <input type="file" id="fileInput" accept=".txt,.md,.json" style="display:none;" onchange="importLocalFile(event)" />
       </div>
     </header>
@@ -456,55 +466,79 @@
     <div id="announcementStrip" style="display:none;background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:9px 24px;font-size:13px;color:#1e40af;text-align:center;font-weight:500;"></div>
 
     <main class="container">
-      <!-- 1. CLEAN HOME WORKSPACE -->
+      <!-- 1. HOME WORKSPACE: 39+ Subjects, Search, Topic Bar, AI Problem Detector & Full Study Bundle -->
       <section id="view-home" class="view active">
         <div class="hero">
-          <h1>What would you like to master today?</h1>
-          <p>Turn lecture notes, textbook chapters, or any topic into clear summaries, flashcards, and practice quizzes.</p>
+          <h1>Search any subject, pick a topic, and get everything in one place</h1>
+          <p>Notes, audio podcast script, YouTube study video links, past paper questions, and exam paper pattern—tailored to your subject and topic.</p>
 
           <div class="prompt-box">
-            <textarea id="homePromptInput" placeholder="Enter a topic (e.g., 'BSCS Data Structures: Binary Trees') or paste your class notes here..."></textarea>
+            <div class="grid-3" style="margin-bottom:10px;">
+              <div>
+                <label>1. Search Subject (<span id="subjectTotalCount">39</span> Subjects)</label>
+                <input id="subjectSearchBar" type="text" placeholder="Type e.g. English, Urdu, Botany, Physics..." oninput="filterSubjectsBySearch()" />
+              </div>
+              <div>
+                <label>2. Select Subject</label>
+                <select id="homeSubjectSelect" onchange="onSubjectSelected()"></select>
+              </div>
+              <div>
+                <label>3. Select or Type Topic</label>
+                <select id="homeTopicBarSelect" onchange="onTopicBarChanged()"></select>
+              </div>
+            </div>
+
+            <div style="margin-bottom:8px;">
+              <label>Topic Title or Describe Your Study Problem / Notes</label>
+              <input id="homeTopicInput" type="text" placeholder="e.g., Photosynthesis, Ghazal Tashreeh, Kinematics..." oninput="runAiProblemDetector()" style="margin-bottom:8px;" />
+              <textarea id="homePromptInput" placeholder="Tell the AI what you're stuck on or paste notes (e.g., 'I keep forgetting botany cell division steps and need past questions and paper pattern')..." oninput="runAiProblemDetector()"></textarea>
+            </div>
+
+            <!-- AI Problem & Intent Detector Plugin -->
+            <div id="aiProblemDetectorBox" class="ai-detector-banner">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div>
+                  <span class="badge badge-blue">🤖 AI PROBLEM & TOPIC DETECTOR</span>
+                  <strong id="detectedProblemTitle" style="margin-left:6px;font-size:13px;"></strong>
+                </div>
+                <button class="btn btn-primary btn-sm" id="detectedActionBtn" onclick="applyDetectedSolution()">Generate Complete Pack</button>
+              </div>
+              <p id="detectedProblemAdvice" style="font-size:13px;color:var(--muted);margin-top:6px;"></p>
+            </div>
+
             <div class="prompt-toolbar">
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                <select id="homeSubjectSelect" style="width:auto;padding:7px 10px;font-size:13px;">
-                  <option>Computer Science</option>
-                  <option>Chemistry</option>
-                  <option>Physics</option>
-                  <option>Mathematics</option>
-                  <option>Biology / Medical</option>
-                  <option>Commerce & Business</option>
-                  <option>English & Humanities</option>
-                </select>
                 <button class="btn btn-secondary btn-sm" onclick="quickAuditFromHome()">🩺 Audit Notes</button>
               </div>
-              <button class="btn btn-primary" onclick="createDeckFromHome()">✨ Generate Study Deck</button>
+              <button class="btn btn-primary" onclick="generateCompleteSubjectTopicBundle()">✨ Generate Notes, Podcast, Videos & Past Papers</button>
             </div>
           </div>
         </div>
 
-        <div id="homeResultCard" class="card" style="display:none;"></div>
+        <!-- Complete Topic Study Bundle Output -->
+        <div id="bundleOutputCard" class="card" style="display:none;"></div>
 
         <div class="grid-3">
           <div class="card" style="cursor:pointer;" onclick="switchView('lab')">
             <div style="font-size:20px;margin-bottom:6px;">🧪</div>
             <div class="card-title">Interactive Study Lab</div>
-            <div class="card-sub">Flashcards, MCQs, Mind Maps, Audio Podcast & Cornell sheets.</div>
+            <div class="card-sub">Flashcards, MCQs, Mind Maps, Audio Podcast & Past Papers.</div>
           </div>
           <div class="card" style="cursor:pointer;" onclick="switchView('hub')">
             <div style="font-size:20px;margin-bottom:6px;">📚</div>
             <div class="card-title">Notes & Study Playlists</div>
-            <div class="card-sub">Browse free & paid teacher packs or organize exam playlists.</div>
+            <div class="card-sub">Free & paid teacher packs with JazzCash & NayaPay checkout.</div>
           </div>
           <div class="card" style="cursor:pointer;" onclick="switchView('campus')">
             <div style="font-size:20px;margin-bottom:6px;">🎓</div>
-            <div class="card-title">Jauharabad Campus & CGPA</div>
-            <div class="card-sub">Select your university/college badge and calculate exact CGPA.</div>
+            <div class="card-title">Campus & University CGPA</div>
+            <div class="card-sub">Select your university first and compute exact GPA/CGPA.</div>
           </div>
         </div>
 
         <div class="card">
           <div class="card-head">
-            <div class="card-title">Recent Study Decks</div>
+            <div class="card-title">Saved Study Decks</div>
             <span class="badge badge-gray" id="deckCountBadge">1 Deck</span>
           </div>
           <div id="recentDecksGrid" class="grid-2"></div>
@@ -517,17 +551,17 @@
           <div class="card-head">
             <div>
               <div class="card-title">Study Lab</div>
-              <div class="card-sub">Active recall tools synced with your study progress & parental report</div>
+              <div class="card-sub">Practice flashcards, MCQs, mind maps, podcast audio, past papers & paper pattern</div>
             </div>
-            <select id="labDeckDropdown" style="max-width:260px;" onchange="renderLabView()"></select>
+            <select id="labDeckDropdown" style="max-width:280px;" onchange="renderLabView()"></select>
           </div>
 
           <div class="sub-tabs">
             <button class="sub-tab active" data-lab="flashcards" onclick="setLabTab('flashcards')">🃏 Flashcards</button>
             <button class="sub-tab" data-lab="mcq" onclick="setLabTab('mcq')">📝 MCQ Practice</button>
+            <button class="sub-tab" data-lab="pastpapers" onclick="setLabTab('pastpapers')">📜 Past Papers & Pattern</button>
+            <button class="sub-tab" data-lab="podcast" onclick="setLabTab('podcast')">🎙️ Podcast & Videos</button>
             <button class="sub-tab" data-lab="mindmap" onclick="setLabTab('mindmap')">🧠 Mind Map</button>
-            <button class="sub-tab" data-lab="podcast" onclick="setLabTab('podcast')">🎙️ Audio Overview</button>
-            <button class="sub-tab" data-lab="cornell" onclick="setLabTab('cornell')">📋 Cornell Sheet</button>
           </div>
 
           <div id="labContentArea"></div>
@@ -542,12 +576,11 @@
           <button class="sub-tab" data-hub="upload" onclick="setHubTab('upload')">✍️ Teacher Upload / Update</button>
         </div>
 
-        <!-- Sub-view A: Marketplace -->
         <div id="hub-market" class="card">
           <div class="card-head">
             <div>
-              <div class="card-title">Verified Teacher Study Packs</div>
-              <div class="card-sub">Free and paid notes uploaded by educators across Jauharabad & beyond</div>
+              <div class="card-title">Teacher Notes Marketplace</div>
+              <div class="card-sub">Free and paid teacher notes • Payments via JazzCash & NayaPay</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <input id="marketSearchInput" type="text" placeholder="Search topic or teacher..." style="width:200px;" oninput="renderMarketplace()" />
@@ -561,12 +594,11 @@
           <div id="marketPacksList" class="grid-2"></div>
         </div>
 
-        <!-- Sub-view B: Playlists -->
         <div id="hub-playlists" class="card" style="display:none;">
           <div class="card-head">
             <div>
               <div class="card-title">Student Study Playlists</div>
-              <div class="card-sub">Group your decks and unlocked teacher notes into focused exam playlists</div>
+              <div class="card-sub">Organize study decks and unlocked packs into focused playlists</div>
             </div>
             <div style="display:flex;gap:8px;">
               <input id="newPlaylistTitle" type="text" placeholder="New playlist name..." style="width:200px;" />
@@ -592,12 +624,11 @@
           </div>
         </div>
 
-        <!-- Sub-view C: Teacher Upload / Update -->
         <div id="hub-upload" class="card" style="display:none;">
           <div class="card-head">
             <div>
               <div class="card-title" id="teacherEditorHeading">Publish or Update Teacher Notes</div>
-              <div class="card-sub">Share free notes or monetize premium exam packs (80% teacher payout)</div>
+              <div class="card-sub">Upload free notes or paid packs (80% teacher share)</div>
             </div>
             <button class="btn btn-secondary btn-sm" onclick="clearTeacherEditor()">Reset</button>
           </div>
@@ -605,11 +636,11 @@
           <div class="grid-3" style="margin-bottom:12px;">
             <div>
               <label>Teacher Name</label>
-              <input id="tName" type="text" placeholder="e.g., Prof. Muhammad Tariq" />
+              <input id="tName" type="text" placeholder="e.g., Prof. Ayesha Siddiqui" />
             </div>
             <div>
               <label>Notes Title</label>
-              <input id="tTitle" type="text" placeholder="e.g., BS Physics Quantum Mechanics Notes" />
+              <input id="tTitle" type="text" placeholder="e.g., Botany Plant Physiology Solved Notes" />
             </div>
             <div>
               <label>Campus / Institute</label>
@@ -630,7 +661,7 @@
             </div>
             <div>
               <label>Subject</label>
-              <input id="tSubject" type="text" placeholder="e.g., Physics / Computer Science" />
+              <input id="tSubject" type="text" placeholder="e.g., Botany" />
             </div>
           </div>
           <div style="margin-bottom:12px;">
@@ -641,9 +672,8 @@
         </div>
       </section>
 
-      <!-- 4. JAUHARABAD CAMPUS DIRECTORY & UNIVERSITY-SPECIFIC CGPA CALCULATOR -->
+      <!-- 4. CAMPUS & UNIVERSITY-FIRST CGPA CALCULATOR -->
       <section id="view-campus" class="view">
-        <!-- University-Specific CGPA Calculator -->
         <div class="card">
           <div class="card-head">
             <div>
@@ -661,8 +691,8 @@
                 <option value="UOS">University of Sargodha (UoS) / Affiliated Colleges Jauharabad</option>
                 <option value="VU_JBD">Virtual University (VU) — Civil Lines Campus Jauharabad</option>
                 <option value="HEC_COMSATS">COMSATS / HEC Standard 4.0 Grading Policy</option>
-                <option value="NUST_FAST">NUST / FAST-NUCES Relative 4.0 Scale</option>
-                <option value="BISE_SGD">Intermediate / Matric (PGC, Aspire, Forces, DPS — BISE Sargodha %)</option>
+                <option value="NUST_FAST">NUST / FAST-NUCES 4.0 Scale</option>
+                <option value="BISE_SGD">Intermediate / Matric — BISE Sargodha % Equivalent</option>
               </select>
             </div>
             <div>
@@ -677,7 +707,7 @@
           <div id="uniCriteriaBanner" class="tile" style="margin-bottom:14px;font-size:13px;"></div>
 
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <label style="margin:0;">2. Enter Current Semester Courses (Marks % or Letter Grade)</label>
+            <label style="margin:0;">2. Enter Current Semester Courses (Marks %)</label>
             <button class="btn btn-secondary btn-sm" onclick="addCgpaCourseRow()">+ Add Subject</button>
           </div>
           <div id="cgpaCoursesContainer" style="display:grid;gap:8px;margin-bottom:14px;"></div>
@@ -686,25 +716,24 @@
             <div>
               <div style="font-size:12px;color:var(--primary);font-weight:700;">CALCULATED RESULT</div>
               <div id="cgpaOutputMain" style="font-size:22px;font-weight:800;">SGPA: 0.00 / 4.00</div>
-              <div id="cgpaOutputSub" style="font-size:13px;color:var(--muted);">Enter marks (%) or select grades to calculate</div>
+              <div id="cgpaOutputSub" style="font-size:13px;color:var(--muted);">Enter marks (%) to calculate</div>
             </div>
             <button class="btn btn-primary" onclick="computeUniversityCgpa()">Recalculate</button>
           </div>
         </div>
 
-        <!-- Student Identity Badge & Jauharabad Institutes -->
         <div class="grid-2">
           <div class="card">
-            <div class="card-title" style="margin-bottom:4px;">Your Student Identity Badge</div>
-            <div class="card-sub" style="margin-bottom:12px;">Select your Jauharabad institute to display your verified campus badge</div>
+            <div class="card-title" style="margin-bottom:4px;">Student Identity Badge</div>
+            <div class="card-sub" style="margin-bottom:12px;">Select your Jauharabad institute to display your campus badge</div>
             <div style="display:grid;gap:10px;">
               <div>
-                <label>Student Full Name</label>
-                <input id="studentNameInput" type="text" placeholder="e.g., Safwan" />
+                <label>Student Name</label>
+                <input id="studentNameInput" type="text" placeholder="e.g., Student" />
               </div>
               <div>
                 <label>Roll / Registration No.</label>
-                <input id="studentRollInput" type="text" placeholder="e.g., BSF2300142" />
+                <input id="studentRollInput" type="text" placeholder="e.g., SP-2026-01" />
               </div>
               <div>
                 <label>Educational Institute (Jauharabad)</label>
@@ -718,11 +747,11 @@
             <div class="card-head">
               <div>
                 <div class="card-title">Jauharabad Educational Institutes</div>
-                <div class="card-sub">Universities, Colleges & Schools in Jauharabad, District Khushab</div>
+                <div class="card-sub">Universities, Colleges & Schools in Jauharabad</div>
               </div>
-              <span class="badge badge-green" id="instCountBadge">15 Institutes</span>
+              <span class="badge badge-green" id="instCountBadge">16 Institutes</span>
             </div>
-            <div id="jauharabadInstList" style="max-height:270px;overflow-y:auto;display:grid;gap:8px;margin-bottom:12px;"></div>
+            <div id="jauharabadInstList" style="max-height:260px;overflow-y:auto;display:grid;gap:8px;margin-bottom:12px;"></div>
             <div style="border-top:1px solid var(--border);padding-top:10px;">
               <label>Register Another School / College / University</label>
               <div class="grid-2" style="margin-bottom:8px;">
@@ -734,7 +763,7 @@
                 </select>
               </div>
               <div style="display:flex;gap:8px;">
-                <input id="newInstSector" type="text" placeholder="Sector & Address (e.g., Civil Lines, Jauharabad)" style="flex:1;" />
+                <input id="newInstSector" type="text" placeholder="Sector & Address in Jauharabad" style="flex:1;" />
                 <button class="btn btn-secondary btn-sm" onclick="registerNewInstitute()">+ Register</button>
               </div>
             </div>
@@ -742,13 +771,13 @@
         </div>
       </section>
 
-      <!-- 5. PARENTAL CONTROL & KID PERFORMANCE PORTAL -->
+      <!-- 5. PARENTAL CONTROL PORTAL -->
       <section id="view-parent" class="view">
         <div class="card">
           <div class="card-head">
             <div>
               <div class="card-title">Parental Control & Student Performance Portal</div>
-              <div class="card-sub">Parents can monitor study consistency, quiz accuracy, completed playlists, and manage purchase locks</div>
+              <div class="card-sub">Track study XP, quiz accuracy, completed playlists, and purchase permissions</div>
             </div>
             <span id="parentStatusBadge" class="badge badge-amber">Parent View Locked</span>
           </div>
@@ -756,12 +785,12 @@
           <div id="parentLoginBox" class="tile" style="margin-bottom:16px;">
             <div class="grid-3" style="align-items:end;">
               <div>
-                <label>Student Link Code (Share with Parents)</label>
+                <label>Student Link Code</label>
                 <input id="studentLinkCodeDisplay" type="text" readonly />
               </div>
               <div>
-                <label>Enter Parent PIN (Default: 1234)</label>
-                <input id="parentPinInput" type="password" placeholder="Enter 4-digit Parent PIN" />
+                <label>Parent PIN (Default: 1234)</label>
+                <input id="parentPinInput" type="password" placeholder="Enter Parent PIN" />
               </div>
               <div>
                 <button class="btn btn-primary" style="width:100%;" onclick="unlockParentDashboard()">🔓 Open Parent Report</button>
@@ -771,40 +800,28 @@
 
           <div id="parentDashboardContent" style="display:none;">
             <div class="grid-4" style="margin-bottom:16px;">
-              <div class="tile">
-                <div style="font-size:12px;color:var(--muted);">Study XP Earned</div>
-                <div id="pStatXp" style="font-size:22px;font-weight:800;">0 XP</div>
-              </div>
-              <div class="tile">
-                <div style="font-size:12px;color:var(--muted);">Quiz Accuracy</div>
-                <div id="pStatAccuracy" style="font-size:22px;font-weight:800;color:var(--success);">100%</div>
-              </div>
-              <div class="tile">
-                <div style="font-size:12px;color:var(--muted);">Decks Mastered</div>
-                <div id="pStatDecks" style="font-size:22px;font-weight:800;">0</div>
-              </div>
-              <div class="tile">
-                <div style="font-size:12px;color:var(--muted);">Playlist Progress</div>
-                <div id="pStatPlaylist" style="font-size:22px;font-weight:800;">0%</div>
-              </div>
+              <div class="tile"><div style="font-size:12px;color:var(--muted);">Study XP</div><div id="pStatXp" style="font-size:22px;font-weight:800;">0 XP</div></div>
+              <div class="tile"><div style="font-size:12px;color:var(--muted);">Quiz Accuracy</div><div id="pStatAccuracy" style="font-size:22px;font-weight:800;color:var(--success);">100%</div></div>
+              <div class="tile"><div style="font-size:12px;color:var(--muted);">Decks Created</div><div id="pStatDecks" style="font-size:22px;font-weight:800;">0</div></div>
+              <div class="tile"><div style="font-size:12px;color:var(--muted);">Playlist Done</div><div id="pStatPlaylist" style="font-size:22px;font-weight:800;">0%</div></div>
             </div>
 
             <div class="grid-2">
               <div class="tile">
-                <div class="card-title" style="margin-bottom:8px;">Parental Controls & Guardrails</div>
+                <div class="card-title" style="margin-bottom:8px;">Parental Controls</div>
                 <div style="display:grid;gap:10px;font-size:13px;">
                   <label style="display:flex;align-items:center;gap:8px;color:var(--text);cursor:pointer;">
                     <input type="checkbox" id="pRequireApprovalChk" onchange="saveParentControls()" />
-                    Require Parent Approval before Paid Notes / Plan purchases
+                    Require Parent Approval before paid note or plan checkout
                   </label>
                   <div>
-                    <label>Daily Study Target (Decks / Quizzes per day)</label>
+                    <label>Daily Study Target</label>
                     <input type="number" id="pDailyGoalInput" min="1" max="20" value="3" onchange="saveParentControls()" />
                   </div>
                   <div>
                     <label>Change Parent PIN</label>
                     <div style="display:flex;gap:8px;">
-                      <input type="password" id="newParentPinInput" placeholder="New 4-digit PIN" />
+                      <input type="password" id="newParentPinInput" placeholder="New Parent PIN" />
                       <button class="btn btn-secondary btn-sm" onclick="updateParentPin()">Update PIN</button>
                     </div>
                   </div>
@@ -812,7 +829,7 @@
               </div>
 
               <div class="tile">
-                <div class="card-title" style="margin-bottom:8px;">Recent Student Activity Log</div>
+                <div class="card-title" style="margin-bottom:8px;">Recent Student Activity</div>
                 <div id="parentActivityFeed" style="display:grid;gap:6px;font-size:13px;max-height:190px;overflow-y:auto;"></div>
               </div>
             </div>
@@ -820,15 +837,15 @@
         </div>
       </section>
 
-      <!-- 6. STEALTH OWNER CONSOLE (Invisible until Owner logs in with Email + WhatsApp + PIN) -->
+      <!-- 6. STEALTH OWNER CONSOLE -->
       <section id="view-owner" class="view">
         <div class="card" style="border-color:#93c5fd;">
           <div class="card-head">
             <div>
               <div class="card-title">🛡️ Owner Command Console</div>
-              <div class="card-sub">Authenticated: ch.msafwan64@gmail.com • +923155638532</div>
+              <div class="card-sub">JazzCash: 03093214855 • NayaPay: 03075581266</div>
             </div>
-            <button class="btn btn-danger btn-sm" onclick="lockAndHideOwnerConsole()">🔒 Lock & Hide Owner Tab</button>
+            <button class="btn btn-danger btn-sm" onclick="lockAndHideOwnerConsole()">🔒 Lock & Hide</button>
           </div>
 
           <div class="grid-4" style="margin-bottom:16px;">
@@ -839,20 +856,17 @@
           </div>
 
           <div class="grid-2">
-            <!-- Payment Check-In Queue -->
             <div class="tile">
               <div class="card-title" style="margin-bottom:8px;">Payment TID Check-In Queue</div>
               <div id="ownerPaymentsList" style="display:grid;gap:8px;max-height:260px;overflow-y:auto;"></div>
             </div>
 
-            <!-- Payment Wallets, Announcement & Security -->
             <div class="tile">
-              <div class="card-title" style="margin-bottom:8px;">Wallets, Global Notice & Owner PIN</div>
+              <div class="card-title" style="margin-bottom:8px;">JazzCash & NayaPay Wallets + Notice + PIN</div>
               <div style="display:grid;gap:8px;">
-                <input id="oJazzCash" type="text" placeholder="JazzCash Account" />
-                <input id="oEasyPaisa" type="text" placeholder="EasyPaisa Account" />
-                <input id="oBankIban" type="text" placeholder="Bank / Raast IBAN" />
-                <input id="oGlobalNotice" type="text" placeholder="Global top announcement banner (leave blank to hide)" />
+                <input id="oJazzCash" type="text" placeholder="JazzCash Number (03093214855)" />
+                <input id="oNayaPay" type="text" placeholder="NayaPay Number (03075581266)" />
+                <input id="oGlobalNotice" type="text" placeholder="Global announcement banner (optional)" />
                 <div style="display:flex;gap:8px;">
                   <input id="oNewPin" type="password" placeholder="New Owner PIN (current: 7234)" />
                   <button class="btn btn-primary btn-sm" onclick="saveOwnerConfig()">Save All</button>
@@ -864,61 +878,90 @@
       </section>
     </main>
 
-    <!-- Subtle Sponsor Strip (Hidden automatically on paid plans) -->
     <div id="sponsorStrip" class="sponsor-strip">
-      <span>Sponsored • Upgrade to Pro Scholar for ad-free unlimited AI study tools & Jauharabad past papers.</span>
+      <span>Sponsored • Upgrade to Pro Scholar for unlimited AI study bundles & ad-free workspace.</span>
       <button class="btn btn-secondary btn-sm" onclick="openPaymentPlansModal(null)">View Plans</button>
     </div>
   </div>
 </div>
 
-<!-- ENGAGING AUTOMATIC PAYMENT & PLANS MODAL (Opens whenever user clicks paid notes or upgrade) -->
+<!-- USER ACCOUNT LOGIN / SAVE MODAL -->
+<div id="accountModal" class="modal-backdrop">
+  <div class="modal" style="max-width:480px;">
+    <div class="card-head">
+      <div>
+        <div class="card-title">Student Account & Saved Progress</div>
+        <div class="card-sub">Sign in with your email so your decks, playlists, and unlocked notes save under your account</div>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="closeAccountModal()">✕</button>
+    </div>
+
+    <div style="display:grid;gap:10px;margin-bottom:14px;">
+      <div>
+        <label>Account Email</label>
+        <input id="accEmailInput" type="email" placeholder="student@example.com" />
+      </div>
+      <div>
+        <label>Display Name</label>
+        <input id="accNameInput" type="text" placeholder="Your Name" />
+      </div>
+      <div>
+        <label>Account Passcode (Optional — locks your saved profile locally)</label>
+        <input id="accPassInput" type="password" placeholder="Set or enter account passcode" />
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+      <button class="btn btn-primary" style="flex:1;" onclick="signInAndSaveAccount()">💾 Sign In & Save Account</button>
+      <button class="btn btn-secondary" onclick="exportAccountBackup()">⬇ Export Backup</button>
+    </div>
+
+    <div id="savedAccountsList" style="border-top:1px solid var(--border);padding-top:10px;font-size:12px;"></div>
+  </div>
+</div>
+
+<!-- AUTOMATIC PAYMENT & ENGAGING PLANS MODAL (JazzCash & NayaPay Only) -->
 <div id="paymentPlansModal" class="modal-backdrop">
   <div class="modal">
     <div class="card-head">
       <div>
         <div class="card-title" id="modalCheckoutHeading">Choose Your StudyPilot Plan</div>
-        <div class="card-sub" id="modalCheckoutSub">Unlock full access with instant JazzCash, EasyPaisa, Bank/Raast, or Card verification</div>
+        <div class="card-sub">Pay easily via JazzCash (03093214855) or NayaPay (03075581266)</div>
       </div>
       <button class="btn btn-secondary btn-sm" onclick="closePaymentPlansModal()">✕</button>
     </div>
 
-    <!-- Single Paid Note Option (Shown automatically when user clicks a paid teacher pack) -->
     <div id="singlePackPlanSlot" style="display:none;margin-bottom:14px;"></div>
 
-    <!-- Interactive Engaging Plan Cards -->
     <div class="grid-3" style="margin-bottom:16px;">
-      <div class="plan-card" id="plan-sprint" onclick="selectPlanOption('sprint', 'Exam Sprint Pass (7 Days)', 199, 2)">
+      <div class="plan-card" id="plan-sprint" onclick="selectPlanOption('sprint', 'Exam Sprint Pass (7 Days)', 199)">
         <div style="font-size:12px;font-weight:700;color:var(--muted);">QUICK BOOST</div>
         <div style="font-size:18px;font-weight:800;margin:4px 0;">PKR 199 <span style="font-size:12px;font-weight:500;">/ 7 days</span></div>
-        <div style="font-size:12px;color:var(--muted);">Unlimited AI decks & quizzes for exam week + ad-free mode.</div>
+        <div style="font-size:12px;color:var(--muted);">Unlimited AI topic bundles, past papers & ad-free mode for 7 days.</div>
       </div>
 
-      <div class="plan-card selected" id="plan-pro" onclick="selectPlanOption('pro', 'Pro Scholar (Monthly)', 499, 5)">
+      <div class="plan-card selected" id="plan-pro" onclick="selectPlanOption('pro', 'Pro Scholar (Monthly)', 499)">
         <span class="plan-ribbon">MOST POPULAR</span>
         <div style="font-size:12px;font-weight:700;color:var(--primary);">PRO SCHOLAR</div>
         <div style="font-size:18px;font-weight:800;margin:4px 0;">PKR 499 <span style="font-size:12px;font-weight:500;">/ month</span></div>
-        <div style="font-size:12px;color:var(--muted);">Unlimited AI tools, zero ads, all free & discounted notes + priority support.</div>
+        <div style="font-size:12px;color:var(--muted);">Unlimited AI bundles, podcasts, paper patterns & zero ads all month.</div>
       </div>
 
-      <div class="plan-card" id="plan-semester" onclick="selectPlanOption('semester', 'Semester All-Access (6 Months)', 1499, 15)">
+      <div class="plan-card" id="plan-semester" onclick="selectPlanOption('semester', 'Semester All-Access (6 Months)', 1499)">
         <span class="plan-ribbon">SAVE 50%</span>
         <div style="font-size:12px;font-weight:700;color:var(--accent);">SEMESTER PASS</div>
         <div style="font-size:18px;font-weight:800;margin:4px 0;">PKR 1,499 <span style="font-size:12px;font-weight:500;">/ 6 mos</span></div>
-        <div style="font-size:12px;color:var(--muted);">Full semester coverage + unlocks all Paid Teacher Packs automatically.</div>
+        <div style="font-size:12px;color:var(--muted);">Full semester access + unlocks all paid teacher packs automatically.</div>
       </div>
     </div>
 
-    <!-- Payment Method & TID Submission -->
     <div class="tile" style="margin-bottom:14px;">
       <div class="grid-2" style="margin-bottom:10px;">
         <div>
-          <label>Payment Method</label>
+          <label>Select Payment Method (JazzCash or NayaPay)</label>
           <select id="checkoutMethodSelect" onchange="updateCheckoutInstructions()">
-            <option value="JAZZCASH">JazzCash Mobile Account</option>
-            <option value="EASYPAISA">EasyPaisa Mobile Account</option>
-            <option value="BANK">Bank Transfer / Raast IBAN</option>
-            <option value="CARD">Debit / Credit Card (WhatsApp Link)</option>
+            <option value="JAZZCASH">JazzCash — 03093214855</option>
+            <option value="NAYAPAY">NayaPay — 03075581266</option>
           </select>
         </div>
         <div>
@@ -930,11 +973,11 @@
       <div class="grid-2">
         <div>
           <label>Your Name / WhatsApp Number</label>
-          <input id="checkoutBuyerInput" type="text" placeholder="e.g., Ali Hassan — 0300-1234567" />
+          <input id="checkoutBuyerInput" type="text" placeholder="e.g., 0300-1234567" />
         </div>
         <div>
-          <label>Transaction ID (TID / Reference)</label>
-          <input id="checkoutTidInput" type="text" placeholder="Enter TID after sending payment" />
+          <label>Transaction ID (TID)</label>
+          <input id="checkoutTidInput" type="text" placeholder="Enter TID from JazzCash / NayaPay" />
         </div>
       </div>
     </div>
@@ -946,7 +989,7 @@
   </div>
 </div>
 
-<!-- STEALTH OWNER LOGIN MODAL (Hidden from normal UI; triggered only by secret 5-tap or Alt+Shift+O) -->
+<!-- STEALTH OWNER LOGIN MODAL -->
 <div id="stealthOwnerModal" class="modal-backdrop">
   <div class="modal" style="max-width:440px;">
     <div class="card-head">
@@ -977,39 +1020,201 @@
 <div id="toast" class="toast"></div>
 
 <script>
-  // Saved Owner Identity
   const OWNER_IDENTITY = {
     email: 'ch.msafwan64@gmail.com',
     whatsappDigits: '923155638532',
     defaultPin: '7234'
   };
 
-  // Educational Institutes in Jauharabad (District Khushab, Punjab, Pakistan)
+  const PAYMENT_ACCOUNTS = {
+    jazzcash: '03093214855',
+    nayapay: '03075581266'
+  };
+
+  // Comprehensive Subject Catalog (39 Subjects including English, Urdu, Mathematics, Physics, Biology, Botany, Zoology, Arabic)
+  const SUBJECT_CATALOG = {
+    'Arabic': {
+      topics: ['Arabic Grammar (Nahw & Sarf)', 'Quranic & Classical Arabic Vocabulary', 'Arabic Comprehension & Translation', 'Arabic Literature & Prose'],
+      pattern: '20% MCQs (Grammar & Vocabulary) + 40% Arabic-to-English/Urdu Translation + 40% Composition & Grammar Rules.'
+    },
+    'Artificial Intelligence': {
+      topics: ['Search Algorithms (BFS, DFS, A*)', 'Neural Networks & Backpropagation', 'Decision Trees & Random Forests', 'Prompt Engineering & RAG'],
+      pattern: '30% MCQs + 35% Algorithm Tracing/Problem Solving + 35% Conceptual & Architecture Questions.'
+    },
+    'Biology': {
+      topics: ['Cell Structure & Organelles', 'Enzymes & Bioenergetics (Photosynthesis & Respiration)', 'Biological Molecules & Homeostasis', 'Ecology, Evolution & Biotechnology'],
+      pattern: '20% Objective MCQs + 45% Short Questions + 35% Extensive Diagram & Mechanism Questions.'
+    },
+    'Botany': {
+      topics: ['Plant Anatomy & Vascular Tissues', 'Photosynthesis, Transpiration & Mineral Nutrition', 'Plant Taxonomy & Angiosperm Families', 'Plant Genetics, Ecology & Growth Hormones'],
+      pattern: '20% MCQs + 40% Short Botanical Terms & Diagrams + 40% Long Physiological & Taxonomic Questions.'
+    },
+    'Business Management': {
+      topics: ['SWOT & Strategic Planning', 'Leadership Styles & Motivation', 'Organizational Structure', 'Operations & Supply Chain'],
+      pattern: '25% MCQs + 35% Short Concepts + 40% Case Study Questions.'
+    },
+    'Calculus': {
+      topics: ['Limits & Continuity', 'Chain Rule & Implicit Differentiation', 'Integration by Parts', 'Definite Integrals & Area'],
+      pattern: '20% MCQs + 50% Step-by-Step Numerical Problems + 30% Theorem/Proof & Application Questions.'
+    },
+    'Cell Biology': {
+      topics: ['Cell Membrane & Osmosis', 'Mitosis vs Meiosis', 'Cellular Respiration & ATP', 'Enzyme Kinetics & Inhibition'],
+      pattern: '25% MCQs + 40% Short Questions + 35% Long Diagram/Mechanism Questions.'
+    },
+    'Computer Networks': {
+      topics: ['OSI & TCP/IP Reference Models', 'IPv4 Subnetting & Routing', 'TCP vs UDP & Congestion Control', 'DNS, HTTP/HTTPS & Network Security'],
+      pattern: '25% MCQs + 40% Subnetting/Protocol Questions + 35% Architecture Short Answers.'
+    },
+    'Computer Science': {
+      topics: ['Binary Search Trees', 'Operating Systems Deadlocks', 'SQL Normalization & Joins', 'Object-Oriented Design'],
+      pattern: '20% MCQs + 40% Short Questions + 40% Long Analytical & Coding Questions.'
+    },
+    'Corporate Finance': {
+      topics: ['Time Value of Money & NPV', 'Capital Budgeting & IRR', 'Cost of Capital (WACC)', 'Risk, Return & CAPM'],
+      pattern: '20% MCQs + 55% Financial Calculations + 25% Decision Analysis.'
+    },
+    'Data Science': {
+      topics: ['Exploratory Data Analysis', 'Linear & Logistic Regression', 'Train/Test Split & Cross-Validation', 'Clustering (K-Means & DBSCAN)'],
+      pattern: '25% MCQs + 45% Statistical/Model Interpretation Questions + 30% Case Study Design.'
+    },
+    'Database Systems': {
+      topics: ['ER Diagrams & Relational Schema', 'Normalization (1NF, 2NF, 3NF, BCNF)', 'SQL Queries, Joins & Indexing', 'ACID Properties & Transactions'],
+      pattern: '25% MCQs + 45% SQL & Normalization Problems + 30% Conceptual Questions.'
+    },
+    'Discrete Mathematics': {
+      topics: ['Propositional & Predicate Logic', 'Sets, Relations & Functions', 'Graph Theory & Trees', 'Combinatorics, Permutations & Induction'],
+      pattern: '25% MCQs + 50% Proof & Counting Problems + 25% Definitions.'
+    },
+    'English': {
+      topics: ['Essay Writing & Thesis Structure', 'Grammar, Tenses & Active/Passive Voice', 'Comprehension, Precis & Pair of Words', 'Poetry, Drama & Prose Critical Analysis'],
+      pattern: '20% Grammar & Synonyms MCQs + 40% Short Literature/Comprehension Questions + 40% Essay, Letter & Translation.'
+    },
+    'English Literature & Composition': {
+      topics: ['Thesis Statement & Academic Essay Structure', 'Rhetorical Devices & Imagery', 'Summary & Precis Writing', 'Critical Reading & Comprehension'],
+      pattern: '20% Grammar/MCQs + 40% Comprehension/Precis + 40% Structured Essay Writing.'
+    },
+    'Financial Accounting': {
+      topics: ['Double-Entry & Trial Balance', 'Adjusting Entries & Accruals', 'Income Statement & Balance Sheet', 'Depreciation Methods'],
+      pattern: '20% MCQs + 60% Ledger/Statement Numerical Problems + 20% Accounting Principles.'
+    },
+    'Genetics & Molecular Biology': {
+      topics: ['DNA Replication & Transcription', 'Translation & Gene Regulation', 'Mendelian & Non-Mendelian Inheritance', 'Mutations & Biotechnology'],
+      pattern: '25% MCQs + 35% Cross/Problem Solving + 40% Short & Long Questions.'
+    },
+    'Human Anatomy & Physiology': {
+      topics: ['Cardiovascular System & Cardiac Cycle', 'Nervous System & Action Potential', 'Renal Filtration & Osmoregulation', 'Respiratory Gas Exchange'],
+      pattern: '30% MCQs + 35% Short Questions + 35% Physiological Mechanism Essays.'
+    },
+    'Inorganic Chemistry': {
+      topics: ['Periodic Trends & Ionization Energy', 'Coordination Compounds & Crystal Field', 'Chemical Bonding & VSEPR Theory', 'Transition Elements'],
+      pattern: '25% MCQs + 40% Short Questions + 35% Long Structured Questions.'
+    },
+    'Islamic Studies': {
+      topics: ['Pillars of Islam & Spiritual Growth', 'Quranic Ethics & Seerah Lessons', 'Social Justice & Rights in Islam', 'Zakat, Sadaqah & Economic Fairness'],
+      pattern: '20% MCQs + 35% Short Questions + 45% Long Reflective & Analytical Questions.'
+    },
+    'Linear Algebra': {
+      topics: ['Matrices & Gaussian Elimination', 'Determinants & Cramer Rule', 'Eigenvalues & Eigenvectors', 'Vector Spaces & Basis'],
+      pattern: '20% MCQs + 55% Matrix/Eigenvalue Computations + 25% Conceptual Proofs.'
+    },
+    'Macroeconomics': {
+      topics: ['GDP, Inflation & Unemployment', 'Fiscal & Monetary Policy', 'IS-LM Model', 'Balance of Payments & Exchange Rates'],
+      pattern: '25% MCQs + 35% Policy/Numerical Questions + 40% Analytical Long Questions.'
+    },
+    'Marketing': {
+      topics: ['4Ps Marketing Mix', 'Consumer Buying Behavior', 'Segmentation, Targeting & Positioning', 'Brand Equity & Digital Campaigns'],
+      pattern: '25% MCQs + 35% Short Questions + 40% Practical Campaign Case Questions.'
+    },
+    'Mathematics': {
+      topics: ['Algebra, Quadratic Equations & Matrices', 'Trigonometry & Analytical Geometry', 'Differential & Integral Calculus', 'Vectors, Complex Numbers & Sequences'],
+      pattern: '20% Objective MCQs + 50% Short Problem-Solving Questions + 30% Extensive Proofs & Numericals.'
+    },
+    'Microeconomics': {
+      topics: ['Supply, Demand & Elasticity', 'Consumer Utility & Indifference Curves', 'Market Structures (Perfect Competition, Monopoly)', 'Opportunity Cost & Production Possibility'],
+      pattern: '25% MCQs + 35% Graph/Numerical Analysis + 40% Essay & Short Questions.'
+    },
+    'Operating Systems': {
+      topics: ['CPU Scheduling Algorithms', 'Deadlocks & Resource Allocation', 'Paging, Segmentation & Virtual Memory', 'Threads, Mutexes & Semaphores'],
+      pattern: '25% MCQs + 40% Scheduling/Memory Numericals + 35% Conceptual Questions.'
+    },
+    'Organic Chemistry': {
+      topics: ['SN1 vs SN2 Reaction Mechanisms', 'Aldehydes, Ketones & Carboxylic Acids', 'Aromaticity & Electrophilic Substitution', 'Functional Group Tests & Isomerism'],
+      pattern: '25% MCQs + 35% Reaction Mechanisms & Conversions + 40% Short/Long Theory Questions.'
+    },
+    'Pakistan Studies': {
+      topics: ['Ideology & Constitutional Evolution', 'Geography & Water Resources of Pakistan', 'Economic Planning & CPEC', 'Foreign Policy & Regional Ties'],
+      pattern: '20% MCQs + 35% Short Questions + 45% Structured Long Questions.'
+    },
+    'Pharmacology': {
+      topics: ['Pharmacokinetics (ADME)', 'Autonomic Nervous System Drugs', 'Antibiotics & Resistance', 'Analgesics & Anti-inflammatories'],
+      pattern: '30% MCQs + 35% Mechanism/Clinical Short Questions + 35% Case-Based Long Answers.'
+    },
+    'Physical Chemistry': {
+      topics: ['Chemical Thermodynamics & Enthalpy', 'Chemical Kinetics & Rate Laws', 'Electrochemistry & Nernst Equation', 'Phase Equilibrium'],
+      pattern: '20% MCQs + 45% Numericals + 35% Derivations & Short Questions.'
+    },
+    'Physics': {
+      topics: ['Kinematics & Projectile Motion', 'Newton Laws, Work & Energy', 'Electrostatics & Gauss Law', 'Electromagnetic Induction & Modern Physics'],
+      pattern: '20% MCQs + 40% Short Conceptual Questions + 40% Numerical Problems & Derivations.'
+    },
+    'Political Science': {
+      topics: ['Separation of Powers & Constitutionalism', 'Democracy vs Authoritarianism', 'International Relations Theories', 'Public Policy & Governance'],
+      pattern: '20% MCQs + 30% Short Questions + 50% Long Analytical Essays.'
+    },
+    'Psychology': {
+      topics: ['Classical & Operant Conditioning', 'Memory Encoding & Retrieval', 'Cognitive Biases & Perception', 'Motivation & Stress Coping'],
+      pattern: '25% MCQs + 35% Short Questions + 40% Long Theoretical & Case Questions.'
+    },
+    'Sociology': {
+      topics: ['Socialization & Culture', 'Social Stratification & Mobility', 'Deviance & Social Institutions', 'Urbanization & Social Change'],
+      pattern: '25% MCQs + 35% Short Questions + 40% Analytical Essays.'
+    },
+    'Software Engineering': {
+      topics: ['SDLC Models (Agile, Scrum, Waterfall)', 'UML Diagrams & Requirements', 'Software Testing & QA', 'CI/CD & Version Control'],
+      pattern: '25% MCQs + 35% Diagram/Design Questions + 40% Short & Long Questions.'
+    },
+    'Statistics & Probability': {
+      topics: ['Bayes Theorem & Conditional Probability', 'Normal & Binomial Distributions', 'Hypothesis Testing (z-test & t-test)', 'Mean, Variance & Standard Deviation'],
+      pattern: '25% MCQs + 50% Numerical Calculations + 25% Interpretation Questions.'
+    },
+    'Urdu': {
+      topics: ['Nazm & Ghazal Tashreeh (Poetry Explanation)', 'Sabaq ka Khulasa & Siaq-o-Sabaq (Prose Summary)', 'Mazmoon Nigari & Khat/Darkhwast (Essay & Application)', 'Urdu Grammar, Muhavarat & Asnaf-e-Adab'],
+      pattern: '20% Objective MCQs (Grammar & Literary Info) + 40% Ashar/Iqtabas Tashreeh & Khulasa + 40% Mazmoon & Darkhwast.'
+    },
+    'World History': {
+      topics: ['Industrial Revolution', 'World Wars & Geopolitical Shifts', 'Cold War Era', 'Decolonization & Modern Global Order'],
+      pattern: '20% MCQs + 35% Short Questions + 45% Historical Cause-Effect Essays.'
+    },
+    'Zoology': {
+      topics: ['Animal Diversity: Invertebrates & Chordates', 'Comparative Animal Physiology & Organ Systems', 'Developmental Biology & Embryology', 'Animal Behavior, Evolution & Zoogeography'],
+      pattern: '20% MCQs + 40% Short Classification & Physiology Questions + 40% Extensive Life-Cycle & System Essays.'
+    }
+  };
+
   const JAUHARABAD_INSTITUTES = [
-    { id: 'ue-jbd', name: 'University of Education (UE) — Jauharabad Campus', level: 'University', sector: 'Public • Asif Colony / Bypass Road, Jauharabad', verified: true },
-    { id: 'vu-jbd', name: 'Virtual University (VU) — Jauharabad Campus', level: 'University', sector: 'Public • 13/B Civil Lines, Jauharabad', verified: true },
-    { id: 'ggc-jbd', name: 'Govt. Graduate College Jauharabad', level: 'College', sector: 'Public • College Road, Main Bazar, Jauharabad', verified: true },
-    { id: 'gjcw-jbd', name: 'Govt. Jauhar College for Women, Jauharabad', level: 'College', sector: 'Public • Opposite Shahid Ashraf Park, Jauharabad', verified: true },
-    { id: 'gacc-jbd', name: 'Govt. Associate College of Commerce, Jauharabad', level: 'College', sector: 'Public • Near DHQ Hospital, Jauharabad', verified: true },
-    { id: 'gct-jbd', name: 'Government College of Technology (GCT), Jauharabad', level: 'College', sector: 'Public • Opposite DHQ Hospital, Jauharabad', verified: true },
-    { id: 'gtti-jbd', name: 'Govt. Technical Training Institute, Jauharabad', level: 'College', sector: 'Public • Jauharabad', verified: true },
-    { id: 'pgc-jbd', name: 'Punjab Group of Colleges (PGC), Jauharabad', level: 'College', sector: 'Private • Mianwali Road, Jauharabad', verified: true },
-    { id: 'ric-jbd', name: 'Riphah International College, Jauharabad', level: 'College', sector: 'Private • 28-B Civil Lines, Bypass Road, Jauharabad', verified: true },
-    { id: 'aspire-jbd', name: 'Aspire Group of Colleges, Jauharabad', level: 'College', sector: 'Private • Sujra Colony, Jauharabad', verified: true },
-    { id: 'ilm-jbd', name: 'ILM College, Jauharabad', level: 'College', sector: 'Private • Iftikhar Town, Jauharabad', verified: true },
-    { id: 'cgc-jbd', name: 'Career Group of Colleges (CGC), Jauharabad', level: 'College', sector: 'Private • Bypass Road, Civil Lines, Jauharabad', verified: true },
-    { id: 'alrehman-jbd', name: 'Al-Rehman College of Health Sciences, Jauharabad', level: 'College', sector: 'Private • Hadali Road, Jauharabad', verified: true },
-    { id: 'pilc-jbd', name: 'Pakistan International Law College, Jauharabad', level: 'College', sector: 'Private • Main Hadali Road, Jauharabad', verified: true },
-    { id: 'forces-jbd', name: 'Forces School & College System, Jauharabad', level: 'School', sector: 'Private • 15-B Civil Lines, Jauharabad', verified: true },
-    { id: 'dps-jbd', name: 'Divisional Public School & College (DPS), Jauharabad', level: 'School', sector: 'Semi-Govt • Jauharabad', verified: true }
+    { id: 'ue-jbd', name: 'University of Education (UE) — Jauharabad Campus', level: 'University', sector: 'Public • Asif Colony / Bypass Road, Jauharabad' },
+    { id: 'vu-jbd', name: 'Virtual University (VU) — Jauharabad Campus', level: 'University', sector: 'Public • 13/B Civil Lines, Jauharabad' },
+    { id: 'ggc-jbd', name: 'Govt. Graduate College Jauharabad', level: 'College', sector: 'Public • College Road, Main Bazar, Jauharabad' },
+    { id: 'gjcw-jbd', name: 'Govt. Jauhar College for Women, Jauharabad', level: 'College', sector: 'Public • Opposite Shahid Ashraf Park, Jauharabad' },
+    { id: 'gacc-jbd', name: 'Govt. Associate College of Commerce, Jauharabad', level: 'College', sector: 'Public • Near DHQ Hospital, Jauharabad' },
+    { id: 'gct-jbd', name: 'Government College of Technology (GCT), Jauharabad', level: 'College', sector: 'Public • Opposite DHQ Hospital, Jauharabad' },
+    { id: 'gtti-jbd', name: 'Govt. Technical Training Institute, Jauharabad', level: 'College', sector: 'Public • Jauharabad' },
+    { id: 'pgc-jbd', name: 'Punjab Group of Colleges (PGC), Jauharabad', level: 'College', sector: 'Private • Mianwali Road, Jauharabad' },
+    { id: 'ric-jbd', name: 'Riphah International College, Jauharabad', level: 'College', sector: 'Private • 28-B Civil Lines, Bypass Road, Jauharabad' },
+    { id: 'aspire-jbd', name: 'Aspire Group of Colleges, Jauharabad', level: 'College', sector: 'Private • Sujra Colony, Jauharabad' },
+    { id: 'ilm-jbd', name: 'ILM College, Jauharabad', level: 'College', sector: 'Private • Iftikhar Town, Jauharabad' },
+    { id: 'cgc-jbd', name: 'Career Group of Colleges (CGC), Jauharabad', level: 'College', sector: 'Private • Bypass Road, Civil Lines, Jauharabad' },
+    { id: 'alrehman-jbd', name: 'Al-Rehman College of Health Sciences, Jauharabad', level: 'College', sector: 'Private • Hadali Road, Jauharabad' },
+    { id: 'pilc-jbd', name: 'Pakistan International Law College, Jauharabad', level: 'College', sector: 'Private • Main Hadali Road, Jauharabad' },
+    { id: 'forces-jbd', name: 'Forces School & College System, Jauharabad', level: 'School', sector: 'Private • 15-B Civil Lines, Jauharabad' },
+    { id: 'dps-jbd', name: 'Divisional Public School & College (DPS), Jauharabad', level: 'School', sector: 'Semi-Govt • Jauharabad' }
   ];
 
-  // University-Specific Grading Scales & CGPA Criteria
   const UNIVERSITY_CGPA_RULES = {
     UE_JBD: {
       name: 'University of Education (UE) — Jauharabad Campus',
       maxScale: 4.0,
-      criteriaNote: 'UE Semester System (4.00 Scale): 85%+ = 4.00 (A), 80–84% = 3.70 (A-), 75–79% = 3.30 (B+), 70–74% = 3.00 (B), 65–69% = 2.70 (B-), 61–64% = 2.30 (C+), 58–60% = 2.00 (C), 55–57% = 1.70 (C-), 50–54% = 1.00 (D), Below 50% = 0.00 (F). Minimum 2.00 CGPA required for degree.',
+      criteriaNote: 'UE Semester System (4.00 Scale): 85%+ = 4.00 (A), 80–84% = 3.70 (A-), 75–79% = 3.30 (B+), 70–74% = 3.00 (B), 65–69% = 2.70 (B-), 61–64% = 2.30 (C+), 58–60% = 2.00 (C), 55–57% = 1.70 (C-), 50–54% = 1.00 (D), Below 50% = 0.00 (F). Minimum 2.00 CGPA required.',
       mapPercentToGp: (p) => {
         if (p >= 85) return { gp: 4.0, letter: 'A' };
         if (p >= 80) return { gp: 3.7, letter: 'A-' };
@@ -1026,7 +1231,7 @@
     UOS: {
       name: 'University of Sargodha (UoS) / Affiliated Colleges',
       maxScale: 4.0,
-      criteriaNote: 'UoS Linear Percentage-to-GP Formula: 80%+ = 4.00 (A), 65–79% = 3.00–3.99 (B, +0.067 per mark above 65), 50–64% = 2.00–2.99 (C, +0.067 per mark above 50), 40–49% = 1.00–1.90 (D), Below 40% = 0.00 (F).',
+      criteriaNote: 'UoS Linear Percentage-to-GP Formula: 80%+ = 4.00 (A), 65–79% = 3.00–3.99 (B), 50–64% = 2.00–2.99 (C), 40–49% = 1.00–1.90 (D), Below 40% = 0.00 (F).',
       mapPercentToGp: (p) => {
         if (p >= 80) return { gp: 4.0, letter: 'A' };
         if (p >= 65) return { gp: Number((3.0 + (p - 65) * 0.066).toFixed(2)), letter: 'B' };
@@ -1103,117 +1308,176 @@
     }
   };
 
-  const STATE_KEY = 'studypilot_clean_v5';
-  const INITIAL_STATE = {
-    planTier: 'FREE', // FREE | SPRINT | PRO | SEMESTER
-    xp: 120,
-    dailyUsed: 0,
-    dailyLimit: 5,
-    lastDate: new Date().toISOString().slice(0, 10),
-    quizTotal: 1,
-    quizCorrect: 1,
-    ownerPin: OWNER_IDENTITY.defaultPin,
-    ownerConfig: {
-      jazzcash: '0315-5638532 (StudyPilot AI)',
-      easypaisa: '0315-5638532 (StudyPilot AI)',
-      bankIban: 'PK36MEZN0001230109876543 (Raast / Meezan)',
-      globalNotice: ''
-    },
-    studentProfile: {
-      name: 'Safwan',
-      rollNo: 'JBD-2026-01',
-      instituteId: 'ue-jbd',
-      linkCode: 'SP-JBD-7234'
-    },
-    parentControls: {
-      pin: '1234',
-      requirePurchaseApproval: false,
-      dailyGoal: 3
-    },
-    institutes: structuredClone(JAUHARABAD_INSTITUTES),
-    cgpaUni: 'UE_JBD',
-    cgpaCourses: [
-      { name: 'Data Structures & Algorithms', credits: 4, marks: 86 },
-      { name: 'Database Systems', credits: 3, marks: 79 },
-      { name: 'Linear Algebra', credits: 3, marks: 82 }
-    ],
-    decks: [
+  const STATE_KEY = 'studypilot_v7_state';
+  const ACCOUNTS_KEY = 'studypilot_v7_accounts';
+
+  function makeDefaultWorkspace(accountEmail = '', accountName = 'Student') {
+    return {
+      account: { email: accountEmail, name: accountName, signedIn: !!accountEmail },
+      planTier: 'FREE',
+      xp: 120,
+      dailyUsed: 0,
+      dailyLimit: 5,
+      lastDate: new Date().toISOString().slice(0, 10),
+      quizTotal: 1,
+      quizCorrect: 1,
+      ownerPin: OWNER_IDENTITY.defaultPin,
+      ownerConfig: {
+        jazzcash: PAYMENT_ACCOUNTS.jazzcash,
+        nayapay: PAYMENT_ACCOUNTS.nayapay,
+        globalNotice: ''
+      },
+      studentProfile: {
+        name: accountName || 'Student',
+        rollNo: 'SP-2026-01',
+        instituteId: 'ue-jbd',
+        linkCode: 'SP-JBD-9042'
+      },
+      parentControls: {
+        pin: '1234',
+        requirePurchaseApproval: false,
+        dailyGoal: 3
+      },
+      institutes: structuredClone(JAUHARABAD_INSTITUTES),
+      cgpaUni: 'UE_JBD',
+      cgpaCourses: [
+        { name: 'Mathematics / Calculus', credits: 4, marks: 86 },
+        { name: 'Physics', credits: 3, marks: 79 },
+        { name: 'English', credits: 3, marks: 82 }
+      ],
+      decks: [
+        buildTopicBundle('Biology', 'Enzymes & Bioenergetics (Photosynthesis & Respiration)', 'Light-dependent reactions, Calvin cycle, glycolysis, and Krebs cycle.')
+      ],
+      marketplacePacks: [
+        {
+          id: 'pack-cs-1',
+          teacher: 'Prof. Ayesha Siddiqui',
+          institute: 'University of Education (UE) — Jauharabad Campus',
+          title: 'Botany & Biology Solved Past Papers & Diagrams',
+          subject: 'Botany',
+          accessType: 'FREE',
+          pricePkr: 0,
+          content: 'Vascular bundle anatomy, transpiration pull, nitrogen fixation, and angiosperm floral formulas with labeled diagrams.'
+        },
+        {
+          id: 'pack-chem-2',
+          teacher: 'Dr. Kamran Haider',
+          institute: 'Govt. Graduate College Jauharabad',
+          title: 'Physics & Mathematics Numerical Master Key',
+          subject: 'Physics',
+          accessType: 'PAID',
+          pricePkr: 250,
+          content: 'Solved board & university numericals covering Kinematics, Electrostatics, Integration, and Vector Calculus.'
+        }
+      ],
+      unlockedPackIds: ['pack-cs-1'],
+      playlists: [
+        {
+          id: 'pl-1',
+          name: 'Exam Sprint Playlist',
+          items: [
+            { type: 'pack', id: 'pack-cs-1', title: 'Botany & Biology Solved Past Papers & Diagrams', done: false }
+          ]
+        }
+      ],
+      activePlaylistId: 'pl-1',
+      payments: [],
+      activityLog: [
+        'Initialized workspace & study deck (+15 XP)',
+        'Selected Jauharabad Campus profile'
+      ]
+    };
+  }
+
+  function buildTopicBundle(subject, topic, extraContext = '') {
+    const cleanTopic = (topic || 'Core Concepts').trim();
+    const cat = SUBJECT_CATALOG[subject] || {
+      topics: ['Core Concepts', 'Key Definitions', 'Exam Practice'],
+      pattern: '25% MCQs + 35% Short Questions + 40% Long Structured Questions.'
+    };
+    const contextSnippet = extraContext.trim()
+      ? extraContext.trim().split(/[.!?\n]+/).map(s => s.trim()).filter(Boolean).slice(0, 2)
+      : [];
+
+    const notes = [
+      ...contextSnippet,
+      `${cleanTopic} in ${subject}: master core definitions, underlying principles, and step-by-step problem solving.`,
+      `High-yield exam focus: compare edge cases, rules/formulas, and common exam questions in ${cleanTopic}.`,
+      `Active recall tip: summarize ${cleanTopic} from memory before checking your notes or past papers.`
+    ];
+
+    const pastPaperQuestions = [
+      `Q1 (Short — 3 Marks): Define ${cleanTopic} in ${subject} and state two key properties or examples.`,
+      `Q2 (Analytical — 5 Marks): Compare two core concepts or methods within ${cleanTopic} with explanation.`,
+      `Q3 (Long / Exam — 10 Marks): Explain ${cleanTopic} in detail and solve/analyze a complete exam question.`
+    ];
+
+    const ytQuery = encodeURIComponent(`${subject} ${cleanTopic} lecture tutorial`);
+    const youtubeVideos = [
       {
-        id: 'deck-1',
-        title: 'Data Structures: Binary Search Trees',
-        subject: 'Computer Science',
-        summary: [
-          'In a Binary Search Tree (BST), all keys in the left subtree are smaller than the node key, and all keys in the right subtree are larger.',
-          'Average search, insertion, and deletion run in O(log n) time when balanced, degrading to O(n) if skewed.',
-          'In-order traversal (Left → Root → Right) visits all BST nodes in sorted ascending order.'
-        ],
-        flashcards: [
-          { q: 'Which traversal outputs BST elements in ascending sorted order?', a: 'In-order traversal (Left, Root, Right).' },
-          { q: 'What is the worst-case time complexity of searching an unbalanced BST?', a: 'O(n), when the tree degenerates into a linked list.' }
-        ],
-        mcqs: [
-          {
-            q: 'What is the average search time complexity in a balanced Binary Search Tree?',
-            options: ['O(log n)', 'O(n²)', 'O(1)', 'O(n!)'],
-            answer: 0
-          }
-        ]
-      }
-    ],
-    marketplacePacks: [
-      {
-        id: 'pack-ue-1',
-        teacher: 'Prof. Ayesha Siddiqui',
-        institute: 'University of Education (UE) — Jauharabad Campus',
-        title: 'BSCS / BSIT Operating Systems Mid & Final Solved Notes',
-        subject: 'Computer Science',
-        accessType: 'FREE',
-        pricePkr: 0,
-        content: 'Process scheduling (FCFS, SJF, Round Robin), Deadlock prevention (Coffman conditions), Paging & Virtual Memory page replacement (FIFO, LRU).'
+        title: `${subject}: ${cleanTopic} — Full Concept Lecture`,
+        channel: 'YouTube Study Search',
+        url: `https://www.youtube.com/results?search_query=${ytQuery}`
       },
       {
-        id: 'pack-uos-2',
-        teacher: 'Dr. Kamran Haider',
-        institute: 'Govt. Graduate College Jauharabad',
-        title: 'Organic Chemistry Reaction Mechanisms & Past Paper Key',
-        subject: 'Chemistry',
-        accessType: 'PAID',
-        pricePkr: 250,
-        content: 'SN1 vs SN2 stereochemistry, Aldol condensation, Cannizzaro reaction, and aromatic electrophilic substitution directing groups.'
+        title: `${cleanTopic} Solved Past Questions & Exam Tips`,
+        channel: 'YouTube Exam Walkthroughs',
+        url: `https://www.youtube.com/results?search_query=${encodeURIComponent(cleanTopic + ' ' + subject + ' solved past papers')}`
       }
-    ],
-    unlockedPackIds: ['pack-ue-1'],
-    playlists: [
-      {
-        id: 'pl-1',
-        name: 'Jauharabad Midterms Prep',
-        items: [
-          { type: 'deck', id: 'deck-1', title: 'Data Structures: Binary Search Trees', done: false },
-          { type: 'pack', id: 'pack-ue-1', title: 'BSCS / BSIT Operating Systems Mid & Final Solved Notes', done: false }
-        ]
-      }
-    ],
-    activePlaylistId: 'pl-1',
-    payments: [],
-    activityLog: [
-      'Completed quiz on Data Structures: Binary Search Trees (+15 XP)',
-      'Joined University of Education (UE) — Jauharabad Campus'
-    ]
-  };
+    ];
 
-  let state = loadAppState();
+    const podcastScript = `Welcome to StudyPilot Audio Overview. Today's topic is ${cleanTopic} under ${subject}. ${notes.join(' ')}`;
+
+    return {
+      id: 'deck-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+      title: cleanTopic,
+      subject,
+      summary: notes,
+      podcastScript,
+      youtubeVideos,
+      pastPaperQuestions,
+      paperPattern: cat.pattern,
+      flashcards: [
+        { q: `What is the core idea of ${cleanTopic} in ${subject}?`, a: notes[0] },
+        { q: `What should you review before an exam on ${cleanTopic}?`, a: notes[1] }
+      ],
+      mcqs: [
+        {
+          q: `Which approach is best for preparing ${cleanTopic} for exams?`,
+          options: [
+            'Review notes, solve past questions & practice active recall',
+            'Memorize without checking paper pattern',
+            'Skip practice questions',
+            'Read only once right before the exam'
+          ],
+          answer: 0
+        }
+      ]
+    };
+  }
+
+  let state = loadState();
   let isOwnerSessionActive = false;
   let brandTapCount = 0;
   let currentLabTab = 'flashcards';
-  let selectedCheckoutOption = { kind: 'plan', planId: 'pro', title: 'Pro Scholar (Monthly)', pricePkr: 499, priceUsd: 5 };
+  let selectedCheckoutOption = { kind: 'plan', planId: 'pro', title: 'Pro Scholar (Monthly)', pricePkr: 499 };
   let activeSinglePackOption = null;
+  let detectedSolution = null;
 
-  function loadAppState() {
+  function loadState() {
     try {
       const raw = localStorage.getItem(STATE_KEY);
-      if (!raw) return structuredClone(INITIAL_STATE);
+      if (!raw) return makeDefaultWorkspace('', 'Student');
       const parsed = JSON.parse(raw);
-      const merged = { ...structuredClone(INITIAL_STATE), ...parsed };
+      const base = makeDefaultWorkspace(parsed.account?.email || '', parsed.account?.name || 'Student');
+      const merged = {
+        ...base,
+        ...parsed,
+        account: { ...base.account, ...(parsed.account || {}) },
+        ownerConfig: { ...base.ownerConfig, ...(parsed.ownerConfig || {}) },
+        studentProfile: { ...base.studentProfile, ...(parsed.studentProfile || {}) },
+        parentControls: { ...base.parentControls, ...(parsed.parentControls || {}) }
+      };
       const today = new Date().toISOString().slice(0, 10);
       if (merged.lastDate !== today) {
         merged.dailyUsed = 0;
@@ -1221,13 +1485,29 @@
       }
       return merged;
     } catch {
-      return structuredClone(INITIAL_STATE);
+      return makeDefaultWorkspace('', 'Student');
     }
   }
 
-  function saveAppState() {
+  function saveState() {
     localStorage.setItem(STATE_KEY, JSON.stringify(state));
+    if (state.account && state.account.email) {
+      const accounts = getAccountsRegistry();
+      accounts[state.account.email.toLowerCase()] = {
+        pass: accounts[state.account.email.toLowerCase()]?.pass || '',
+        data: structuredClone(state)
+      };
+      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+    }
     syncGlobalChrome();
+  }
+
+  function getAccountsRegistry() {
+    try {
+      return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}');
+    } catch {
+      return {};
+    }
   }
 
   function toast(msg) {
@@ -1243,7 +1523,93 @@
     state.activityLog = state.activityLog.slice(0, 20);
   }
 
-  // Stealth Owner Trigger (5 taps on SP emblem, Alt+Shift+O, or ?owner=1)
+  // User Account Login / Save Modal
+  function openAccountModal() {
+    document.getElementById('accEmailInput').value = state.account?.email || '';
+    document.getElementById('accNameInput').value = state.account?.name || state.studentProfile.name || '';
+    document.getElementById('accPassInput').value = '';
+    renderSavedAccountsList();
+    document.getElementById('accountModal').classList.add('open');
+  }
+
+  function closeAccountModal() {
+    document.getElementById('accountModal').classList.remove('open');
+  }
+
+  function signInAndSaveAccount() {
+    const email = (document.getElementById('accEmailInput').value || '').trim().toLowerCase();
+    const name = (document.getElementById('accNameInput').value || '').trim() || 'Student';
+    const pass = (document.getElementById('accPassInput').value || '').trim();
+    if (!email || !email.includes('@')) return toast('Please enter a valid email address.');
+
+    const accounts = getAccountsRegistry();
+    const existing = accounts[email];
+    if (existing && existing.pass && pass && existing.pass !== pass) {
+      return toast('Incorrect account passcode for this email.');
+    }
+
+    if (existing && existing.data) {
+      state = {
+        ...makeDefaultWorkspace(email, name),
+        ...existing.data,
+        account: { email, name, signedIn: true }
+      };
+    } else {
+      state.account = { email, name, signedIn: true };
+      state.studentProfile.name = name;
+    }
+
+    if (pass) {
+      accounts[email] = { pass, data: structuredClone(state) };
+      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+    }
+
+    logActivity(`Signed in & saved progress under ${email}`);
+    saveState();
+    renderRecentDecks();
+    closeAccountModal();
+    toast(`Account saved for ${email}`);
+  }
+
+  function renderSavedAccountsList() {
+    const accounts = getAccountsRegistry();
+    const emails = Object.keys(accounts);
+    const el = document.getElementById('savedAccountsList');
+    if (!emails.length) {
+      el.innerHTML = '<span style="color:var(--muted);">No saved local accounts yet.</span>';
+      return;
+    }
+    el.innerHTML = '<div style="font-weight:700;margin-bottom:6px;">Saved Accounts on This Device:</div>' + emails.map(em => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);">
+        <span>${esc(em)}</span>
+        <button class="btn btn-secondary btn-sm" onclick="quickSwitchAccount('${esc(em)}')">Load</button>
+      </div>
+    `).join('');
+  }
+
+  function quickSwitchAccount(email) {
+    const accounts = getAccountsRegistry();
+    const entry = accounts[email.toLowerCase()];
+    if (!entry || !entry.data) return;
+    state = { ...makeDefaultWorkspace(email, entry.data.account?.name || 'Student'), ...entry.data, account: { email, name: entry.data.account?.name || 'Student', signedIn: true } };
+    saveState();
+    renderRecentDecks();
+    closeAccountModal();
+    toast(`Switched to ${email}`);
+  }
+
+  function exportAccountBackup() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'studypilot-account-backup.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('Account backup exported.');
+  }
+
+  // Stealth Owner Auth
   function handleBrandTap() {
     brandTapCount += 1;
     clearTimeout(window._tapReset);
@@ -1308,12 +1674,12 @@
     toast('Owner Console locked & hidden.');
   }
 
-  // View Switching
+  // Navigation
   const VIEW_TITLES = {
     home: 'Home Workspace',
     lab: 'Study Lab',
     hub: 'Notes & Playlists',
-    campus: 'Jauharabad Campus & CGPA',
+    campus: 'Campus & University CGPA',
     parent: 'Parental Control & Performance',
     owner: 'Owner Command Console'
   };
@@ -1335,20 +1701,27 @@
   }
 
   function syncGlobalChrome() {
-    const isPaidPlan = state.planTier !== 'FREE';
-    document.getElementById('sidebarPlanBadge').textContent = isPaidPlan ? `${state.planTier} PLAN` : 'FREE PLAN';
+    const isPaid = state.planTier !== 'FREE';
+    document.getElementById('sidebarPlanBadge').textContent = isPaid ? `${state.planTier} PLAN` : 'FREE PLAN';
     document.getElementById('sidebarXp').textContent = `${state.xp} XP`;
     const rem = Math.max(0, state.dailyLimit - state.dailyUsed);
-    document.getElementById('sidebarQuota').textContent = isPaidPlan
-      ? 'Unlimited AI study generations'
+    document.getElementById('sidebarQuota').textContent = isPaid
+      ? 'Unlimited AI study bundles'
       : `${rem} / ${state.dailyLimit} free AI credits today`;
 
+    if (state.account?.signedIn && state.account.email) {
+      document.getElementById('sidebarAccountEmail').textContent = state.account.email;
+      document.getElementById('topAccountBtn').textContent = `👤 ${state.account.name || 'Account'}`;
+    } else {
+      document.getElementById('sidebarAccountEmail').textContent = 'Guest Account (Sign in to save)';
+      document.getElementById('topAccountBtn').textContent = '👤 Sign In / Save';
+    }
+
     const inst = state.institutes.find(i => i.id === state.studentProfile.instituteId) || state.institutes[0];
-    document.getElementById('sidebarInstBadge').textContent = `${state.studentProfile.name} • ${inst.name.split('—')[0].trim()}`;
+    document.getElementById('sidebarInstBadge').textContent = inst.name.split('—')[0].trim();
     document.getElementById('topCampusChip').textContent = `🎓 ${inst.name.split('—')[0].trim()}`;
 
-    const strip = document.getElementById('sponsorStrip');
-    strip.classList.toggle('hidden', isPaidPlan);
+    document.getElementById('sponsorStrip').classList.toggle('hidden', isPaid);
 
     const notice = (state.ownerConfig.globalNotice || '').trim();
     const noticeEl = document.getElementById('announcementStrip');
@@ -1360,7 +1733,105 @@
     }
   }
 
-  // Home Workspace Actions
+  // Subjects, Topic Bar & AI Problem Detector Plugin
+  function populateSubjectDropdown(filterText = '') {
+    const allSubjects = Object.keys(SUBJECT_CATALOG);
+    document.getElementById('subjectTotalCount').textContent = allSubjects.length;
+    const q = (filterText || '').trim().toLowerCase();
+    const subjects = allSubjects.filter(s => s.toLowerCase().includes(q));
+    const list = subjects.length ? subjects : allSubjects;
+    const sel = document.getElementById('homeSubjectSelect');
+    const prev = sel.value;
+    sel.innerHTML = list.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+    if (prev && list.includes(prev)) sel.value = prev;
+    onSubjectSelected();
+  }
+
+  function filterSubjectsBySearch() {
+    populateSubjectDropdown(document.getElementById('subjectSearchBar').value);
+  }
+
+  function onSubjectSelected() {
+    const subj = document.getElementById('homeSubjectSelect').value;
+    const cat = SUBJECT_CATALOG[subj];
+    const topicSel = document.getElementById('homeTopicBarSelect');
+    const topics = cat ? cat.topics : ['Core Concepts'];
+    topicSel.innerHTML = [
+      ...topics.map(t => `<option value="${esc(t)}">${esc(t)}</option>`),
+      '<option value="__CUSTOM__">Custom Topic...</option>'
+    ].join('');
+    document.getElementById('homeTopicInput').value = topics[0] || '';
+    runAiProblemDetector();
+  }
+
+  function onTopicBarChanged() {
+    const val = document.getElementById('homeTopicBarSelect').value;
+    const inp = document.getElementById('homeTopicInput');
+    if (val === '__CUSTOM__') {
+      inp.value = '';
+      inp.focus();
+    } else {
+      inp.value = val;
+    }
+    runAiProblemDetector();
+  }
+
+  function runAiProblemDetector() {
+    const combined = `${document.getElementById('homeTopicInput').value} ${document.getElementById('homePromptInput').value}`.toLowerCase().trim();
+    const box = document.getElementById('aiProblemDetectorBox');
+    if (!combined) {
+      box.style.display = 'none';
+      detectedSolution = null;
+      return;
+    }
+
+    const subj = document.getElementById('homeSubjectSelect').value;
+    const topic = (document.getElementById('homeTopicInput').value || SUBJECT_CATALOG[subj]?.topics?.[0] || 'Topic').trim();
+
+    if (/exam|paper|pattern|past|guess|mcq|test|marks|mid|final/.test(combined)) {
+      detectedSolution = {
+        label: 'Exam & Past Paper Preparation Needed',
+        advice: `Detected exam prep intent for ${topic} (${subj}). Generate a bundle focusing on past paper questions, paper pattern, and active recall MCQs.`,
+        actionText: 'Build Exam & Past Paper Bundle',
+        action: () => { generateCompleteSubjectTopicBundle(); switchView('lab'); setLabTab('pastpapers'); }
+      };
+    } else if (/confus|stuck|hard|difficult|forget|don't understand|dont understand|help/.test(combined)) {
+      detectedSolution = {
+        label: 'Concept Clarity & Step-by-Step Breakdown Needed',
+        advice: `Detected difficulty understanding ${topic}. We will simplify core definitions, generate a podcast overview, and provide guided video tutorials.`,
+        actionText: 'Simplify Concept + Videos',
+        action: () => { generateCompleteSubjectTopicBundle(); }
+      };
+    } else if (/gpa|cgpa|grade|credits/.test(combined)) {
+      detectedSolution = {
+        label: 'University CGPA Calculation Detected',
+        advice: `Need to check semester GPA or cumulative CGPA? Jump directly to the University-Specific CGPA Calculator.`,
+        actionText: 'Open University CGPA Tool',
+        action: () => switchView('campus')
+      };
+    } else {
+      detectedSolution = {
+        label: `Study Pack Ready for "${topic}"`,
+        advice: `Includes structured notes, audio podcast script, YouTube video links, past paper questions, and paper pattern for ${subj}.`,
+        actionText: 'Generate Full Study Pack',
+        action: () => generateCompleteSubjectTopicBundle()
+      };
+    }
+
+    document.getElementById('detectedProblemTitle').textContent = detectedSolution.label;
+    document.getElementById('detectedProblemAdvice').textContent = detectedSolution.advice;
+    document.getElementById('detectedActionBtn').textContent = detectedSolution.actionText;
+    box.style.display = 'block';
+  }
+
+  function applyDetectedSolution() {
+    if (detectedSolution && typeof detectedSolution.action === 'function') {
+      detectedSolution.action();
+    } else {
+      generateCompleteSubjectTopicBundle();
+    }
+  }
+
   function useAiCredit() {
     if (state.planTier !== 'FREE') return true;
     if (state.dailyUsed >= state.dailyLimit) {
@@ -1369,88 +1840,92 @@
       return false;
     }
     state.dailyUsed += 1;
-    saveAppState();
+    saveState();
     return true;
   }
 
-  function createDeckFromHome() {
+  function generateCompleteSubjectTopicBundle() {
     if (!useAiCredit()) return;
-    const raw = (document.getElementById('homePromptInput').value || '').trim();
-    const subject = document.getElementById('homeSubjectSelect').value;
-    if (!raw) return toast('Enter a topic or paste some notes first.');
+    const subj = document.getElementById('homeSubjectSelect').value;
+    const topic = (document.getElementById('homeTopicInput').value || '').trim() || SUBJECT_CATALOG[subj]?.topics?.[0] || 'Key Topic';
+    const notesText = (document.getElementById('homePromptInput').value || '').trim();
 
-    const lines = raw.split(/[.!?\n]+/).map(s => s.trim()).filter(s => s.length > 10);
-    const title = raw.length <= 65 ? raw : raw.slice(0, 58) + '...';
-    const summary = lines.length >= 2
-      ? lines.slice(0, 4)
-      : [
-          `${title} covers fundamental definitions, core theorems, and exam-tested mechanisms in ${subject}.`,
-          `Focus on comparing key concepts and practicing past-paper numerical or structured questions.`,
-          `Review flashcards regularly using active recall to retain formulas and terminology.`
-        ];
-
-    const deck = {
-      id: 'deck-' + Date.now(),
-      title,
-      subject,
-      summary,
-      flashcards: [
-        { q: `Explain the core concept of: ${title}`, a: summary[0] },
-        { q: `What is an important exam takeaway for ${title}?`, a: summary[1] || summary[0] }
-      ],
-      mcqs: [
-        {
-          q: `Which study strategy is most effective for mastering "${title}"?`,
-          options: ['Active recall & spaced practice', 'Single passive read-through', 'Skipping practice questions', 'Cramming without notes'],
-          answer: 0
-        }
-      ]
-    };
-
-    state.decks.unshift(deck);
+    const bundle = buildTopicBundle(subj, topic, notesText);
+    state.decks.unshift(bundle);
     state.xp += 25;
-    logActivity(`Generated study deck "${deck.title}" (+25 XP)`);
-    saveAppState();
+    logActivity(`Generated complete study bundle: ${subj} — ${topic} (+25 XP)`);
+    saveState();
     renderRecentDecks();
+    renderBundleOutput(bundle);
+    toast(`Generated notes, podcast, videos & past papers for ${topic}`);
+  }
 
-    const box = document.getElementById('homeResultCard');
-    box.style.display = 'block';
-    box.innerHTML = `
+  function renderBundleOutput(bundle) {
+    const card = document.getElementById('bundleOutputCard');
+    card.style.display = 'block';
+    card.innerHTML = `
       <div class="card-head">
         <div>
-          <span class="badge badge-green">Ready • +25 XP</span>
-          <div class="card-title" style="margin-top:4px;">${esc(deck.title)}</div>
+          <span class="badge badge-blue">${esc(bundle.subject)}</span>
+          <div class="card-title" style="margin-top:4px;">${esc(bundle.title)} — Complete Study Bundle</div>
         </div>
-        <button class="btn btn-primary btn-sm" onclick="switchView('lab')">Practice in Study Lab →</button>
+        <button class="btn btn-primary btn-sm" onclick="openDeckInLab('${bundle.id}')">Open in Study Lab →</button>
       </div>
-      <ul style="padding-left:18px;font-size:14px;display:grid;gap:6px;">
-        ${deck.summary.map(s => `<li>${esc(s)}</li>`).join('')}
-      </ul>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="tile">
+          <div style="font-weight:700;margin-bottom:6px;">📝 Related Notes</div>
+          <ul style="padding-left:16px;font-size:13px;display:grid;gap:5px;">
+            ${bundle.summary.map(n => `<li>${esc(n)}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="tile">
+          <div style="font-weight:700;margin-bottom:6px;">📜 Past Paper Questions & Paper Pattern</div>
+          <div style="font-size:12px;color:var(--primary);font-weight:600;margin-bottom:6px;">Pattern: ${esc(bundle.paperPattern)}</div>
+          <ul style="padding-left:16px;font-size:13px;display:grid;gap:5px;">
+            ${bundle.pastPaperQuestions.map(q => `<li>${esc(q)}</li>`).join('')}
+          </ul>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="tile">
+          <div style="font-weight:700;margin-bottom:6px;">🎙️ Podcast Audio Overview</div>
+          <p style="font-size:13px;margin-bottom:8px;">${esc(bundle.podcastScript)}</p>
+          <button class="btn btn-secondary btn-sm" onclick="playSpeech(${JSON.stringify(bundle.podcastScript)})">▶ Play Podcast</button>
+        </div>
+        <div class="tile">
+          <div style="font-weight:700;margin-bottom:6px;">📺 YouTube Educational Videos</div>
+          <div style="display:grid;gap:8px;">
+            ${bundle.youtubeVideos.map(v => `
+              <a href="${esc(v.url)}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" style="justify-content:space-between;">
+                <span>${esc(v.title)}</span>
+                <span>↗</span>
+              </a>
+            `).join('')}
+          </div>
+        </div>
+      </div>
     `;
-    document.getElementById('homePromptInput').value = '';
-    toast('Study deck created!');
   }
 
   function quickAuditFromHome() {
     if (!useAiCredit()) return;
-    const raw = (document.getElementById('homePromptInput').value || '').trim();
-    if (!raw) return toast('Paste your notes into the box above to audit them.');
+    const raw = (document.getElementById('homePromptInput').value || document.getElementById('homeTopicInput').value || '').trim();
+    if (!raw) return toast('Enter a topic or paste notes first.');
     const words = raw.split(/\s+/).filter(Boolean).length;
-    const score = Math.min(97, Math.max(58, 62 + Math.floor(words / 12)));
+    const score = Math.min(97, Math.max(60, 65 + Math.floor(words / 10)));
     state.xp += 15;
-    logActivity(`Audited notes (${words} words, score ${score}/100)`);
-    saveAppState();
-
-    const box = document.getElementById('homeResultCard');
-    box.style.display = 'block';
-    box.innerHTML = `
+    logActivity(`Audited notes (${words} words, clarity ${score}/100)`);
+    saveState();
+    const card = document.getElementById('bundleOutputCard');
+    card.style.display = 'block';
+    card.innerHTML = `
       <div class="card-head">
-        <div class="card-title">Notes Clarity Audit: ${score} / 100</div>
-        <span class="badge badge-blue">${words} words</span>
+        <div class="card-title">Notes Clarity Score: ${score} / 100</div>
+        <span class="badge badge-green">${words} words</span>
       </div>
-      <p style="font-size:14px;color:var(--muted);">
-        Your notes cover the main topic clearly. Tip: highlight definitions in bold and convert each subheading into a self-test MCQ in the Study Lab.
-      </p>
+      <p style="font-size:14px;color:var(--muted);">Tip: Pair your notes with the past paper questions and podcast overview generated above for faster exam recall.</p>
     `;
   }
 
@@ -1460,7 +1935,7 @@
       <div class="tile" style="background:#fff;">
         <span class="badge badge-blue">${esc(d.subject)}</span>
         <div style="font-weight:700;margin:6px 0 4px;">${esc(d.title)}</div>
-        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">${d.summary.length} key points • ${d.flashcards.length} flashcards</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">${d.summary.length} notes • ${d.pastPaperQuestions?.length || 3} past questions</div>
         <button class="btn btn-secondary btn-sm" onclick="openDeckInLab('${d.id}')">Open in Lab</button>
       </div>
     `).join('');
@@ -1475,7 +1950,7 @@
   // Study Lab
   function initLabDropdown() {
     const sel = document.getElementById('labDeckDropdown');
-    sel.innerHTML = state.decks.map(d => `<option value="${d.id}">${esc(d.title)}</option>`).join('');
+    sel.innerHTML = state.decks.map(d => `<option value="${d.id}">${esc(d.subject)} — ${esc(d.title)}</option>`).join('');
     renderLabView();
   }
 
@@ -1513,6 +1988,36 @@
         </div>
         <div id="labMcqMsg" style="margin-top:10px;font-weight:600;"></div>
       `;
+    } else if (currentLabTab === 'pastpapers') {
+      area.innerHTML = `
+        <div class="tile" style="margin-bottom:12px;">
+          <div style="font-weight:700;color:var(--primary);margin-bottom:4px;">Exam Paper Pattern (${esc(deck.subject)})</div>
+          <div style="font-size:14px;">${esc(deck.paperPattern || 'Standard structured & objective exam pattern.')}</div>
+        </div>
+        <div class="tile">
+          <div style="font-weight:700;margin-bottom:8px;">Past Paper Questions — ${esc(deck.title)}</div>
+          <ul style="padding-left:18px;font-size:14px;display:grid;gap:8px;">
+            ${(deck.pastPaperQuestions || []).map(q => `<li>${esc(q)}</li>`).join('')}
+          </ul>
+        </div>
+      `;
+    } else if (currentLabTab === 'podcast') {
+      const script = deck.podcastScript || `Audio overview for ${deck.title}: ${deck.summary.join(' ')}`;
+      area.innerHTML = `
+        <div class="tile" style="margin-bottom:12px;font-size:14px;">${esc(script)}</div>
+        <div style="display:flex;gap:8px;margin-bottom:14px;">
+          <button class="btn btn-primary" onclick="playSpeech(${JSON.stringify(script)})">▶ Play Podcast</button>
+          <button class="btn btn-secondary" onclick="window.speechSynthesis && window.speechSynthesis.cancel()">⏹ Stop</button>
+        </div>
+        <div style="display:grid;gap:8px;">
+          ${(deck.youtubeVideos || []).map(v => `
+            <a href="${esc(v.url)}" target="_blank" rel="noopener" class="btn btn-secondary" style="justify-content:space-between;">
+              <span>📺 ${esc(v.title)}</span>
+              <span>Open YouTube ↗</span>
+            </a>
+          `).join('')}
+        </div>
+      `;
     } else if (currentLabTab === 'mindmap') {
       area.innerHTML = `
         <div class="tile" style="text-align:center;margin-bottom:12px;">
@@ -1522,28 +2027,11 @@
         <div class="grid-3">
           ${deck.summary.map((pt, i) => `
             <div class="tile">
-              <div style="font-size:11px;font-weight:700;color:var(--primary);">NODE ${i + 1}</div>
+              <div style="font-size:11px;font-weight:700;color:var(--primary);">BRANCH ${i + 1}</div>
               <div style="font-size:13px;margin-top:4px;">${esc(pt)}</div>
             </div>
           `).join('')}
         </div>
-      `;
-    } else if (currentLabTab === 'podcast') {
-      const script = `StudyPilot Audio Overview for ${deck.title}. ${deck.summary.join(' ')}`;
-      area.innerHTML = `
-        <div class="tile" style="margin-bottom:12px;font-size:14px;">${esc(script)}</div>
-        <div style="display:flex;gap:8px;">
-          <button class="btn btn-primary" onclick="playSpeech(${JSON.stringify(script)})">▶ Listen Now</button>
-          <button class="btn btn-secondary" onclick="window.speechSynthesis && window.speechSynthesis.cancel()">⏹ Stop</button>
-        </div>
-      `;
-    } else if (currentLabTab === 'cornell') {
-      area.innerHTML = `
-        <div class="grid-2" style="margin-bottom:10px;">
-          <div class="tile"><strong>Cue Questions</strong><ul style="padding-left:16px;margin-top:6px;font-size:13px;">${deck.flashcards.map(f => `<li>${esc(f.q)}</li>`).join('')}</ul></div>
-          <div class="tile"><strong>Key Notes</strong><ul style="padding-left:16px;margin-top:6px;font-size:13px;">${deck.summary.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>
-        </div>
-        <div class="tile"><strong>Summary:</strong> ${esc(deck.summary[0] || '')}</div>
       `;
     }
   }
@@ -1559,10 +2047,10 @@
       logActivity('Answered MCQ correctly (+15 XP)');
     } else {
       msg.style.color = 'var(--danger)';
-      msg.textContent = `Incorrect — right answer is ${String.fromCharCode(65 + correct)}.`;
-      logActivity('Practiced MCQ quiz in Study Lab');
+      msg.textContent = `Incorrect — correct choice is ${String.fromCharCode(65 + correct)}.`;
+      logActivity('Completed MCQ practice');
     }
-    saveAppState();
+    saveState();
   }
 
   function playSpeech(txt) {
@@ -1614,12 +2102,12 @@
           </div>
         </div>
       `;
-    }).join('') || '<p style="color:var(--muted);">No matching study packs found.</p>';
+    }).join('') || '<p style="color:var(--muted);">No matching packs found.</p>';
   }
 
   function triggerPaidPackCheckout(packId) {
     if (state.parentControls.requirePurchaseApproval) {
-      toast('Parental Control active: Parent approval required for paid purchases.');
+      toast('Parental Control active: Parent approval required.');
       switchView('parent');
       return;
     }
@@ -1628,9 +2116,8 @@
     openPaymentPlansModal({
       kind: 'pack',
       packId: pack.id,
-      title: `Single Pack: ${pack.title}`,
-      pricePkr: pack.pricePkr,
-      priceUsd: Math.max(1, Math.round(pack.pricePkr / 100))
+      title: `Notes Pack: ${pack.title}`,
+      pricePkr: pack.pricePkr
     });
   }
 
@@ -1639,23 +2126,16 @@
     const pl = state.playlists.find(x => x.id === state.activePlaylistId) || state.playlists[0];
     if (!pack || !pl) return;
     pl.items.push({ type: 'pack', id: pack.id, title: pack.title, done: false });
-    saveAppState();
+    saveState();
     toast(`Added to "${pl.name}"`);
   }
 
   function studyPackInLab(packId) {
     const pack = state.marketplacePacks.find(p => p.id === packId);
     if (!pack) return;
-    const deck = {
-      id: 'deck-' + Date.now(),
-      title: pack.title,
-      subject: pack.subject,
-      summary: pack.content.split(/[.!?\n]+/).map(s => s.trim()).filter(Boolean),
-      flashcards: [{ q: `Key concept in ${pack.title}?`, a: pack.content.slice(0, 140) }],
-      mcqs: [{ q: `Subject of "${pack.title}"?`, options: [pack.subject, 'Fine Arts', 'Botany', 'Geography'], answer: 0 }]
-    };
+    const deck = buildTopicBundle(pack.subject, pack.title, pack.content);
     state.decks.unshift(deck);
-    saveAppState();
+    saveState();
     openDeckInLab(deck.id);
   }
 
@@ -1702,7 +2182,7 @@
 
   function publishOrUpdatePack() {
     const editId = document.getElementById('editingPackId').value;
-    const teacher = (document.getElementById('tName').value || '').trim() || 'Verified Educator';
+    const teacher = (document.getElementById('tName').value || '').trim() || 'Educator';
     const title = (document.getElementById('tTitle').value || '').trim();
     const institute = document.getElementById('tInstituteSelect').value;
     const subject = (document.getElementById('tSubject').value || '').trim() || 'General';
@@ -1716,15 +2196,15 @@
       const idx = state.marketplacePacks.findIndex(x => x.id === editId);
       if (idx !== -1) {
         state.marketplacePacks[idx] = { ...state.marketplacePacks[idx], teacher, title, institute, subject, accessType, pricePkr, content };
-        toast('Notes updated!');
+        toast('Notes updated.');
       }
     } else {
       const pack = { id: 'pack-' + Date.now(), teacher, institute, title, subject, accessType, pricePkr, content };
       state.marketplacePacks.unshift(pack);
       state.unlockedPackIds.push(pack.id);
-      toast('Teacher notes published!');
+      toast('Teacher notes published.');
     }
-    saveAppState();
+    saveState();
     clearTeacherEditor();
     setHubTab('market');
     renderMarketplace();
@@ -1733,19 +2213,19 @@
   // Playlists
   function createNewPlaylist() {
     const name = (document.getElementById('newPlaylistTitle').value || '').trim();
-    if (!name) return toast('Enter playlist title.');
+    if (!name) return toast('Enter playlist name.');
     const pl = { id: 'pl-' + Date.now(), name, items: [] };
     state.playlists.unshift(pl);
     state.activePlaylistId = pl.id;
     document.getElementById('newPlaylistTitle').value = '';
-    saveAppState();
+    saveState();
     renderPlaylists();
   }
 
   function renderPlaylists() {
     const active = state.playlists.find(p => p.id === state.activePlaylistId) || state.playlists[0];
     document.getElementById('playlistSidebarList').innerHTML = state.playlists.map(p => `
-      <button class="btn ${active && p.id === active.id ? 'btn-primary' : 'btn-secondary'}" style="justify-content:space-between;" onclick="state.activePlaylistId='${p.id}';saveAppState();renderPlaylists()">
+      <button class="btn ${active && p.id === active.id ? 'btn-primary' : 'btn-secondary'}" style="justify-content:space-between;" onclick="state.activePlaylistId='${p.id}';saveState();renderPlaylists()">
         <span>${esc(p.name)}</span>
         <span>${p.items.length}</span>
       </button>
@@ -1781,7 +2261,7 @@
       ? state.decks.find(d => d.id === id)?.title
       : state.marketplacePacks.find(p => p.id === id)?.title;
     active.items.push({ type, id, title: title || 'Study Item', done: false });
-    saveAppState();
+    saveState();
     renderPlaylists();
   }
 
@@ -1793,7 +2273,7 @@
       state.xp += 10;
       logActivity(`Completed playlist item "${active.items[idx].title}" (+10 XP)`);
     }
-    saveAppState();
+    saveState();
     renderPlaylists();
   }
 
@@ -1801,7 +2281,7 @@
     const active = state.playlists.find(p => p.id === state.activePlaylistId) || state.playlists[0];
     if (!active) return;
     active.items.splice(idx, 1);
-    saveAppState();
+    saveState();
     renderPlaylists();
   }
 
@@ -1813,7 +2293,7 @@
     else openDeckInLab(next.id);
   }
 
-  // Campus & University-Specific CGPA Calculator
+  // Campus & University CGPA
   function renderCampusAndCgpaView() {
     document.getElementById('cgpaUniSelect').value = state.cgpaUni;
     onUniversityChange();
@@ -1843,7 +2323,7 @@
     document.getElementById('uniCriteriaBanner').innerHTML = `<strong>${esc(rule.name)} Criteria:</strong> ${esc(rule.criteriaNote)}`;
     renderCgpaCourseRows();
     computeUniversityCgpa();
-    saveAppState();
+    saveState();
   }
 
   function renderCgpaCourseRows() {
@@ -1852,7 +2332,7 @@
       const mapped = rule.mapPercentToGp(Number(c.marks) || 0);
       return `
         <div class="grid-4" style="align-items:center;">
-          <input type="text" value="${esc(c.name)}" placeholder="Subject Name" onchange="state.cgpaCourses[${idx}].name=this.value;saveAppState()" />
+          <input type="text" value="${esc(c.name)}" placeholder="Subject Name" onchange="state.cgpaCourses[${idx}].name=this.value;saveState()" />
           <input type="number" min="1" max="6" step="0.5" value="${c.credits}" placeholder="Credit Hrs" onchange="state.cgpaCourses[${idx}].credits=parseFloat(this.value)||0;computeUniversityCgpa()" />
           <input type="number" min="0" max="100" value="${c.marks}" placeholder="Marks %" oninput="state.cgpaCourses[${idx}].marks=parseFloat(this.value)||0;renderCgpaCourseRows();computeUniversityCgpa()" />
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
@@ -1894,15 +2374,15 @@
 
     document.getElementById('cgpaOutputMain').textContent = `SGPA: ${sgpa.toFixed(2)} / ${rule.maxScale.toFixed(2)}`;
     document.getElementById('cgpaOutputSub').textContent = cgpaText;
-    saveAppState();
+    saveState();
   }
 
   function saveStudentProfile() {
     state.studentProfile.name = (document.getElementById('studentNameInput').value || '').trim() || 'Student';
     state.studentProfile.rollNo = (document.getElementById('studentRollInput').value || '').trim();
     state.studentProfile.instituteId = document.getElementById('studentInstituteSelect').value;
-    saveAppState();
-    toast('Student Identity Badge updated!');
+    saveState();
+    toast('Student badge saved.');
   }
 
   function registerNewInstitute() {
@@ -1910,17 +2390,17 @@
     const level = document.getElementById('newInstLevel').value;
     const sector = (document.getElementById('newInstSector').value || '').trim() || 'Jauharabad, Khushab';
     if (!name) return toast('Enter institute name.');
-    const inst = { id: 'inst-' + Date.now(), name, level, sector, verified: true };
+    const inst = { id: 'inst-' + Date.now(), name, level, sector };
     state.institutes.unshift(inst);
     state.studentProfile.instituteId = inst.id;
     document.getElementById('newInstName').value = '';
     document.getElementById('newInstSector').value = '';
-    saveAppState();
+    saveState();
     renderCampusAndCgpaView();
-    toast('Institute registered in Jauharabad directory!');
+    toast('Institute registered.');
   }
 
-  // Parental Control & Kid Performance Portal
+  // Parental Portal
   function renderParentView() {
     document.getElementById('studentLinkCodeDisplay').value = state.studentProfile.linkCode;
     document.getElementById('pRequireApprovalChk').checked = !!state.parentControls.requirePurchaseApproval;
@@ -1949,26 +2429,26 @@
     document.getElementById('parentActivityFeed').innerHTML = state.activityLog
       .map(item => `<div style="padding:6px 8px;background:#fff;border-radius:8px;border:1px solid var(--border);">${esc(item)}</div>`)
       .join('');
-    toast('Parent Performance Dashboard unlocked.');
+    toast('Parent report unlocked.');
   }
 
   function saveParentControls() {
     state.parentControls.requirePurchaseApproval = document.getElementById('pRequireApprovalChk').checked;
     state.parentControls.dailyGoal = Math.max(1, Number(document.getElementById('pDailyGoalInput').value) || 3);
-    saveAppState();
-    toast('Parental control rules saved.');
+    saveState();
+    toast('Parental settings saved.');
   }
 
   function updateParentPin() {
     const np = (document.getElementById('newParentPinInput').value || '').trim();
-    if (np.length < 4) return toast('Enter at least 4 characters for Parent PIN.');
+    if (np.length < 4) return toast('Enter at least 4 characters.');
     state.parentControls.pin = np;
     document.getElementById('newParentPinInput').value = '';
-    saveAppState();
+    saveState();
     toast('Parent PIN updated.');
   }
 
-  // Unified Automatic Payment & Engaging Plans Modal
+  // Payment & Plans Modal (JazzCash 03093214855 & NayaPay 03075581266 ONLY)
   function openPaymentPlansModal(singlePackOption) {
     activeSinglePackOption = singlePackOption;
     const slot = document.getElementById('singlePackPlanSlot');
@@ -1977,18 +2457,18 @@
       document.getElementById('modalCheckoutHeading').textContent = 'Unlock Paid Study Notes or Upgrade';
       slot.style.display = 'block';
       slot.innerHTML = `
-        <div class="plan-card selected" id="plan-single" onclick="selectPlanOption('single', ${JSON.stringify(singlePackOption.title)}, ${singlePackOption.pricePkr}, ${singlePackOption.priceUsd})">
-          <span class="plan-ribbon">ONE-TIME UNLOCK</span>
-          <div style="font-size:12px;font-weight:700;color:var(--success);">SINGLE STUDY PACK</div>
+        <div class="plan-card selected" id="plan-single" onclick="selectPlanOption('single', ${JSON.stringify(singlePackOption.title)}, ${singlePackOption.pricePkr})">
+          <span class="plan-ribbon">SINGLE PACK</span>
+          <div style="font-size:12px;font-weight:700;color:var(--success);">SELECTED STUDY PACK</div>
           <div style="font-size:16px;font-weight:800;margin:2px 0;">${esc(singlePackOption.title)} — PKR ${singlePackOption.pricePkr}</div>
-          <div style="font-size:12px;color:var(--muted);">Or choose Pro Scholar / Semester Pass below for full platform access.</div>
+          <div style="font-size:12px;color:var(--muted);">Or select an all-access plan below.</div>
         </div>
       `;
-      selectPlanOption('single', singlePackOption.title, singlePackOption.pricePkr, singlePackOption.priceUsd);
+      selectPlanOption('single', singlePackOption.title, singlePackOption.pricePkr);
     } else {
       document.getElementById('modalCheckoutHeading').textContent = 'Choose Your StudyPilot Plan';
       slot.style.display = 'none';
-      selectPlanOption('pro', 'Pro Scholar (Monthly)', 499, 5);
+      selectPlanOption('pro', 'Pro Scholar (Monthly)', 499);
     }
 
     updateCheckoutInstructions();
@@ -1999,7 +2479,7 @@
     document.getElementById('paymentPlansModal').classList.remove('open');
   }
 
-  function selectPlanOption(id, title, pricePkr, priceUsd) {
+  function selectPlanOption(id, title, pricePkr) {
     document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('selected'));
     const el = document.getElementById('plan-' + id);
     if (el) el.classList.add('selected');
@@ -2009,31 +2489,28 @@
       planId: id,
       packId: activeSinglePackOption?.packId || null,
       title,
-      pricePkr,
-      priceUsd
+      pricePkr
     };
-    document.getElementById('checkoutSelectedSummary').value = `${title} — PKR ${pricePkr} ($${priceUsd})`;
+    document.getElementById('checkoutSelectedSummary').value = `${title} — PKR ${pricePkr}`;
+    updateCheckoutInstructions();
   }
 
   function updateCheckoutInstructions() {
     const method = document.getElementById('checkoutMethodSelect').value;
     const box = document.getElementById('checkoutWalletDetails');
-    const c = state.ownerConfig;
+    const jc = state.ownerConfig.jazzcash || PAYMENT_ACCOUNTS.jazzcash;
+    const np = state.ownerConfig.nayapay || PAYMENT_ACCOUNTS.nayapay;
     if (method === 'JAZZCASH') {
-      box.innerHTML = `Send <strong>PKR ${selectedCheckoutOption.pricePkr}</strong> to JazzCash: <strong>${esc(c.jazzcash)}</strong>, then paste your TID below.`;
-    } else if (method === 'EASYPAISA') {
-      box.innerHTML = `Send <strong>PKR ${selectedCheckoutOption.pricePkr}</strong> to EasyPaisa: <strong>${esc(c.easypaisa)}</strong>, then paste your TID below.`;
-    } else if (method === 'BANK') {
-      box.innerHTML = `Transfer <strong>PKR ${selectedCheckoutOption.pricePkr}</strong> to Bank / Raast: <strong>${esc(c.bankIban)}</strong>, then enter reference ID.`;
+      box.innerHTML = `Send <strong>PKR ${selectedCheckoutOption.pricePkr}</strong> via <strong>JazzCash</strong> to <strong>${esc(jc)}</strong>, then enter your TID below.`;
     } else {
-      box.innerHTML = `International Card / Stripe ($${selectedCheckoutOption.priceUsd}): Tap <strong>Send Receipt on WhatsApp</strong> to receive an instant card payment link.`;
+      box.innerHTML = `Send <strong>PKR ${selectedCheckoutOption.pricePkr}</strong> via <strong>NayaPay</strong> to <strong>${esc(np)}</strong>, then enter your TID below.`;
     }
   }
 
   function submitPaymentForCheckIn() {
     const buyer = (document.getElementById('checkoutBuyerInput').value || '').trim();
     const tid = (document.getElementById('checkoutTidInput').value || '').trim();
-    if (!buyer || tid.length < 4) return toast('Enter your name/number and valid Transaction ID.');
+    if (!buyer || tid.length < 4) return toast('Enter your contact/name and valid Transaction ID.');
 
     const record = {
       ref: 'SP-' + Math.floor(100000 + Math.random() * 900000),
@@ -2049,10 +2526,10 @@
       createdAt: new Date().toLocaleString()
     };
     state.payments.unshift(record);
-    logActivity(`Submitted payment ${record.ref} (${record.title}) for verification`);
-    saveAppState();
+    logActivity(`Submitted payment ${record.ref} (${record.method}) for verification`);
+    saveState();
     closePaymentPlansModal();
-    toast(`Payment ${record.ref} submitted! Send WhatsApp receipt for instant activation.`);
+    toast(`Submitted ${record.ref}. Send receipt on WhatsApp for fast approval.`);
   }
 
   function sendCheckoutWhatsApp() {
@@ -2060,12 +2537,12 @@
     const tid = (document.getElementById('checkoutTidInput').value || '').trim() || 'PENDING';
     const method = document.getElementById('checkoutMethodSelect').value;
     const msg = encodeURIComponent(
-      `Assalam-o-Alaikum StudyPilot!\nItem: ${selectedCheckoutOption.title}\nAmount: PKR ${selectedCheckoutOption.pricePkr}\nMethod: ${method}\nTID: ${tid}\nStudent: ${buyer}`
+      `StudyPilot Payment Receipt\nItem: ${selectedCheckoutOption.title}\nAmount: PKR ${selectedCheckoutOption.pricePkr}\nMethod: ${method}\nTID: ${tid}\nStudent: ${buyer}`
     );
     window.open(`https://wa.me/${OWNER_IDENTITY.whatsappDigits}?text=${msg}`, '_blank');
   }
 
-  // Owner Command Console
+  // Owner Console
   function renderOwnerConsole() {
     if (!isOwnerSessionActive) return;
     const pending = state.payments.filter(p => p.status === 'PENDING');
@@ -2079,8 +2556,7 @@
     document.getElementById('oCampusCount').textContent = state.institutes.length;
 
     document.getElementById('oJazzCash').value = state.ownerConfig.jazzcash;
-    document.getElementById('oEasyPaisa').value = state.ownerConfig.easypaisa;
-    document.getElementById('oBankIban').value = state.ownerConfig.bankIban;
+    document.getElementById('oNayaPay').value = state.ownerConfig.nayapay;
     document.getElementById('oGlobalNotice').value = state.ownerConfig.globalNotice || '';
 
     document.getElementById('ownerPaymentsList').innerHTML = state.payments.map((p, idx) => `
@@ -2110,23 +2586,22 @@
     } else if (p.kind === 'pack' && p.packId && !state.unlockedPackIds.includes(p.packId)) {
       state.unlockedPackIds.push(p.packId);
     }
-    saveAppState();
+    saveState();
     renderOwnerConsole();
-    toast(`Approved ${p.ref} and unlocked user access.`);
+    toast(`Approved ${p.ref}.`);
   }
 
   function rejectOwnerPayment(idx) {
     if (!state.payments[idx]) return;
     state.payments[idx].status = 'REJECTED';
-    saveAppState();
+    saveState();
     renderOwnerConsole();
     toast('Payment rejected.');
   }
 
   function saveOwnerConfig() {
-    state.ownerConfig.jazzcash = document.getElementById('oJazzCash').value.trim() || state.ownerConfig.jazzcash;
-    state.ownerConfig.easypaisa = document.getElementById('oEasyPaisa').value.trim() || state.ownerConfig.easypaisa;
-    state.ownerConfig.bankIban = document.getElementById('oBankIban').value.trim() || state.ownerConfig.bankIban;
+    state.ownerConfig.jazzcash = document.getElementById('oJazzCash').value.trim() || PAYMENT_ACCOUNTS.jazzcash;
+    state.ownerConfig.nayapay = document.getElementById('oNayaPay').value.trim() || PAYMENT_ACCOUNTS.nayapay;
     state.ownerConfig.globalNotice = document.getElementById('oGlobalNotice').value.trim();
 
     const newPin = (document.getElementById('oNewPin').value || '').trim();
@@ -2134,11 +2609,10 @@
       state.ownerPin = newPin;
       document.getElementById('oNewPin').value = '';
     }
-    saveAppState();
+    saveState();
     toast('Owner settings saved.');
   }
 
-  // File Import & Helpers
   function importLocalFile(event) {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -2146,6 +2620,7 @@
     reader.onload = (e) => {
       document.getElementById('homePromptInput').value = String(e.target.result || '');
       switchView('home');
+      runAiProblemDetector();
       toast(`Loaded "${file.name}"`);
     };
     reader.readAsText(file);
@@ -2159,8 +2634,8 @@
       .replace(/"/g, '&quot;');
   }
 
-  // Boot & PWA Service Worker
   (function boot() {
+    populateSubjectDropdown('');
     syncGlobalChrome();
     renderRecentDecks();
     renderCampusAndCgpaView();

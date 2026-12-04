@@ -3,161 +3,128 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StudyPilot AI — Study Workspace, Notes Marketplace & Playlists</title>
+  <title>StudyPilot AI — Clean Academic Workspace</title>
   <meta name="theme-color" content="#2563eb" />
-  <meta name="description" content="Turn notes, PDFs, photos, and lectures into summaries, flashcards, quizzes, mind maps, audio overviews, teacher marketplace packs, and playlists." />
+  <meta name="description" content="Minimalist AI study workspace, Jauharabad campus directory, university CGPA calculator, teacher notes marketplace, playlists, and parental insights." />
   <link rel="manifest" href="/StudyPilot/manifest.json" />
   <link rel="icon" type="image/png" href="/StudyPilot/icon-512.png" />
   <link rel="apple-touch-icon" href="/StudyPilot/icon-512.png" />
   <style>
     :root {
-      --bg: #f8fafc;
+      --bg: #fafafa;
       --surface: #ffffff;
-      --surface-2: #f1f5f9;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
+      --surface-soft: #f4f4f5;
+      --text: #18181b;
+      --muted: #71717a;
+      --border: #e4e4e7;
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
       --primary-soft: #eff6ff;
+      --accent: #4f46e5;
       --success: #16a34a;
       --success-soft: #f0fdf4;
       --warning: #d97706;
       --warning-soft: #fffbeb;
       --danger: #dc2626;
-      --radius: 14px;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.04);
+      --radius: 16px;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.03);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Inter, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.55;
       min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
-    .app-shell {
-      display: flex;
-      min-height: 100vh;
-    }
-    /* Sidebar */
+
+    /* Layout */
+    .shell { display: flex; min-height: 100vh; }
     .sidebar {
-      width: 264px;
+      width: 248px;
       background: var(--surface);
       border-right: 1px solid var(--border);
+      padding: 20px 14px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 18px 14px;
       position: sticky;
       top: 0;
       height: 100vh;
-      overflow-y: auto;
-      transition: transform 0.22s ease, width 0.22s ease;
       z-index: 40;
-    }
-    .sidebar.collapsed {
-      width: 74px;
-    }
-    .sidebar.collapsed .nav-label,
-    .sidebar.collapsed .brand-text,
-    .sidebar.collapsed .sidebar-section-title,
-    .sidebar.collapsed .quota-card-details {
-      display: none;
+      transition: transform 0.2s ease;
     }
     .brand {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 4px 6px 16px;
+      gap: 11px;
+      padding: 4px 8px 18px;
       border-bottom: 1px solid var(--border);
       margin-bottom: 14px;
+      user-select: none;
     }
-    .brand-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-    .brand-logo {
+    .brand-mark {
       width: 36px;
       height: 36px;
-      border-radius: 10px;
+      border-radius: 11px;
       background: linear-gradient(135deg, #2563eb, #4f46e5);
       color: #fff;
       display: grid;
       place-items: center;
       font-weight: 800;
-      font-size: 16px;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+      cursor: pointer;
       flex-shrink: 0;
     }
-    .brand-title { font-weight: 700; font-size: 15px; }
-    .brand-sub { font-size: 11px; color: var(--muted); }
-    .sidebar-section-title {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      padding: 10px 10px 6px;
-    }
-    .nav-btn {
+    .brand-name { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
+    .brand-tag { font-size: 11px; color: var(--muted); }
+
+    .nav-item {
       width: 100%;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
       padding: 10px 12px;
+      border-radius: 11px;
       border: none;
       background: transparent;
-      color: var(--text);
-      border-radius: 10px;
+      color: var(--muted);
       font-size: 14px;
       font-weight: 500;
       cursor: pointer;
       text-align: left;
-      margin-bottom: 3px;
-      transition: background 0.15s ease, color 0.15s ease;
+      margin-bottom: 4px;
+      transition: all 0.15s ease;
     }
-    .nav-btn:hover { background: var(--surface-2); }
-    .nav-btn.active {
+    .nav-item:hover { background: var(--surface-soft); color: var(--text); }
+    .nav-item.active {
       background: var(--primary-soft);
       color: var(--primary);
       font-weight: 600;
     }
-    .quota-card {
-      background: var(--surface-2);
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: grid;
+      gap: 10px;
+    }
+    .student-pill {
+      background: var(--surface-soft);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px;
-      margin-top: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
     }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-    }
-    .badge-pro { background: #dcfce7; color: #166534; }
-    .badge-free { background: #e0e7ff; color: #3730a3; }
-    .badge-paid { background: #fef3c7; color: #92400e; }
-    .badge-ok { background: #dcfce7; color: #15803d; }
 
-    /* Main Content */
-    .main-wrap {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
     .topbar {
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 22px;
+      padding: 14px 28px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -166,37 +133,81 @@
       top: 0;
       z-index: 30;
     }
-    .topbar-left { display: flex; align-items: center; gap: 12px; }
-    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .content {
-      padding: 22px;
-      max-width: 1160px;
+    .container {
+      max-width: 980px;
       width: 100%;
       margin: 0 auto;
+      padding: 28px 24px 64px;
       flex: 1;
     }
     .view { display: none; }
     .view.active { display: block; }
 
-    /* Cards & Controls */
+    /* Clean Hero & Cards */
+    .hero {
+      text-align: center;
+      padding: 24px 12px 30px;
+    }
+    .hero h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin-bottom: 6px;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 560px;
+      margin: 0 auto 20px;
+    }
+    .prompt-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      max-width: 720px;
+      margin: 0 auto;
+      text-align: left;
+    }
+    .prompt-box textarea {
+      border: none;
+      padding: 6px 4px;
+      min-height: 76px;
+      font-size: 15px;
+      resize: none;
+      background: transparent;
+    }
+    .prompt-box textarea:focus { outline: none; }
+    .prompt-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px;
+      padding: 20px;
       box-shadow: var(--shadow);
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
-    .card-header {
+    .card-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       flex-wrap: wrap;
     }
-    .card-title { font-size: 16px; font-weight: 700; }
+    .card-title { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
     .card-sub { font-size: 13px; color: var(--muted); }
+
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
@@ -205,29 +216,31 @@
     input[type="text"],
     input[type="number"],
     input[type="email"],
+    input[type="password"],
     select,
     textarea {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 11px;
       font-size: 14px;
       font-family: inherit;
       background: #fff;
       color: var(--text);
     }
-    textarea { min-height: 130px; resize: vertical; }
     input:focus, select:focus, textarea:focus {
-      outline: 2px solid rgba(37, 99, 235, 0.2);
+      outline: none;
       border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
+
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 7px;
-      padding: 9px 14px;
-      border-radius: 10px;
+      padding: 9px 15px;
+      border-radius: 11px;
       border: 1px solid transparent;
       font-size: 13px;
       font-weight: 600;
@@ -238,101 +251,134 @@
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
     .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
-    .btn-secondary:hover { background: var(--surface-2); }
+    .btn-secondary:hover { background: var(--surface-soft); }
     .btn-success { background: var(--success); color: #fff; }
-    .btn-warning { background: var(--warning); color: #fff; }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; }
 
-    .stat-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-    }
-    .stat-val { font-size: 22px; font-weight: 800; color: var(--text); }
-    .stat-lbl { font-size: 12px; color: var(--muted); }
-
-    .flashcard {
-      background: var(--primary-soft);
-      border: 1px solid #bfdbfe;
-      border-radius: 14px;
-      padding: 20px;
-      cursor: pointer;
-      min-height: 120px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-    .pill {
-      padding: 6px 12px;
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
       border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-blue { background: var(--primary-soft); color: var(--primary); }
+    .badge-green { background: var(--success-soft); color: var(--success); }
+    .badge-amber { background: var(--warning-soft); color: var(--warning); }
+    .badge-gray { background: var(--surface-soft); color: var(--muted); }
+
+    .sub-tabs {
+      display: inline-flex;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 12px;
+      gap: 4px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .sub-tab {
+      padding: 7px 14px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
     }
-    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-    /* Sponsor / Ad Bar */
-    .ad-banner {
-      background: linear-gradient(90deg, #eff6ff 0%, #f5f3ff 100%);
-      border-top: 1px solid #dbeafe;
-      padding: 10px 22px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      font-size: 13px;
-    }
-    .ad-banner.hidden { display: none; }
-    .ad-tag {
-      font-size: 10px;
-      font-weight: 800;
-      text-transform: uppercase;
-      background: #dbeafe;
-      color: #1e40af;
-      padding: 2px 6px;
-      border-radius: 5px;
-      margin-right: 6px;
+    .sub-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
     }
 
-    /* Modal */
+    .tile {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 14px;
+    }
+
+    /* Engaging Plans Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.52);
+      background: rgba(24, 24, 27, 0.55);
+      backdrop-filter: blur(4px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 80;
+      z-index: 90;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      max-width: 540px;
+      border-radius: 20px;
+      max-width: 720px;
       width: 100%;
-      padding: 20px;
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
-      max-height: 90vh;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+      max-height: 92vh;
       overflow-y: auto;
     }
+    .plan-card {
+      border: 2px solid var(--border);
+      border-radius: 15px;
+      padding: 15px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      position: relative;
+      background: var(--surface);
+    }
+    .plan-card:hover { border-color: #93c5fd; transform: translateY(-2px); }
+    .plan-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .plan-ribbon {
+      position: absolute;
+      top: -10px;
+      right: 12px;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* Subtle Sponsor Strip (Hidden for Paid/Pro users) */
+    .sponsor-strip {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .sponsor-strip.hidden { display: none; }
+
     .toast {
       position: fixed;
-      bottom: 66px;
-      right: 20px;
-      background: #0f172a;
+      bottom: 24px;
+      right: 24px;
+      background: #18181b;
       color: #fff;
       padding: 11px 16px;
-      border-radius: 10px;
+      border-radius: 12px;
       font-size: 13px;
       font-weight: 500;
-      z-index: 100;
+      z-index: 120;
       opacity: 0;
       transform: translateY(10px);
       transition: all 0.2s ease;
@@ -340,506 +386,775 @@
     }
     .toast.show { opacity: 1; transform: translateY(0); }
 
-    .mobile-menu-btn { display: none; }
-    @media (max-width: 900px) {
+    .mobile-btn { display: none; }
+    @media (max-width: 880px) {
       .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
-      .mobile-menu-btn { display: inline-flex; }
+      .mobile-btn { display: inline-flex; }
       .sidebar {
         position: fixed;
         left: 0;
         transform: translateX(-100%);
       }
-      .sidebar.mobile-open { transform: translateX(0); }
+      .sidebar.open { transform: translateX(0); }
+      .topbar { padding: 12px 16px; }
+      .container { padding: 18px 14px 48px; }
     }
   </style>
 </head>
 <body>
-<div class="app-shell">
-  <!-- Sidebar -->
+<div class="shell">
+  <!-- Clean 5-Item Navigation (Owner Console remains completely hidden until Owner logs in) -->
   <aside id="sidebar" class="sidebar">
     <div>
       <div class="brand">
-        <div class="brand-left">
-          <div class="brand-logo">SP</div>
-          <div class="brand-text">
-            <div class="brand-title">StudyPilot AI</div>
-            <div class="brand-sub">Workspace & Marketplace</div>
-          </div>
+        <div id="brandSecretTrigger" class="brand-mark" title="StudyPilot AI" onclick="handleBrandTap()">SP</div>
+        <div>
+          <div class="brand-name">StudyPilot AI</div>
+          <div class="brand-tag">Academic Workspace</div>
         </div>
-        <button class="btn btn-secondary btn-sm" onclick="toggleSidebarCollapse()" title="Toggle sidebar">⇄</button>
       </div>
 
-      <div class="sidebar-section-title">Study Suite</div>
-      <button class="nav-btn active" data-view="writer" onclick="switchView('writer')">✍️ <span class="nav-label">AI Note Writer</span></button>
-      <button class="nav-btn" data-view="checker" onclick="switchView('checker')">🔍 <span class="nav-label">Notes Checker</span></button>
-      <button class="nav-btn" data-view="lab" onclick="switchView('lab')">🧪 <span class="nav-label">MCQ & Study Lab</span></button>
-      <button class="nav-btn" data-view="tools" onclick="switchView('tools')">🧮 <span class="nav-label">GPA & Formulas</span></button>
+      <button class="nav-item active" data-view="home" onclick="switchView('home')">✨ Home Workspace</button>
+      <button class="nav-item" data-view="lab" onclick="switchView('lab')">🧪 Study Lab</button>
+      <button class="nav-item" data-view="hub" onclick="switchView('hub')">📚 Notes & Playlists</button>
+      <button class="nav-item" data-view="campus" onclick="switchView('campus')">🎓 Campus & CGPA</button>
+      <button class="nav-item" data-view="parent" onclick="switchView('parent')">👨‍👩‍👧 Parent Portal</button>
 
-      <div class="sidebar-section-title">Community & Playlists</div>
-      <button class="nav-btn" data-view="marketplace" onclick="switchView('marketplace')">🏪 <span class="nav-label">Notes Marketplace</span></button>
-      <button class="nav-btn" data-view="playlists" onclick="switchView('playlists')">🎧 <span class="nav-label">Study Playlists</span></button>
-
-      <div class="sidebar-section-title">Billing & Revenue</div>
-      <button class="nav-btn" data-view="billing" onclick="switchView('billing')">💳 <span class="nav-label">Pro & Checkout</span></button>
-      <button class="nav-btn" data-view="revenue" onclick="switchView('revenue')">📣 <span class="nav-label">Ads & Revenue</span></button>
+      <!-- Stealth Owner Navigation Item: Hidden from all non-owner users -->
+      <button id="ownerNavBtn" class="nav-item" data-view="owner" onclick="switchView('owner')" style="display:none;margin-top:10px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;">
+        🛡️ Owner Console
+      </button>
     </div>
 
-    <div class="quota-card">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-        <span id="planBadge" class="badge badge-free">FREE TIER</span>
-        <span style="font-size:12px;font-weight:700;" id="xpDisplay">0 XP</span>
-      </div>
-      <div class="quota-card-details" style="margin-top:8px;">
-        <div style="font-size:12px;color:var(--muted);" id="quotaText">AI Credits left today: 5 / 5</div>
-        <div style="display:flex;gap:6px;margin-top:8px;">
-          <button class="btn btn-warning btn-sm" style="flex:1;" onclick="openRewardedAdModal()">🎬 +2 Ad Credits</button>
-          <button class="btn btn-primary btn-sm" onclick="openCheckoutModal({ type: 'pro', title: 'StudyPilot Pro Scholar', amountPkr: 499, amountUsd: 5 })">Go Pro</button>
+    <div class="sidebar-footer">
+      <div class="student-pill">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <span id="sidebarPlanBadge" class="badge badge-blue">FREE PLAN</span>
+          <strong id="sidebarXp">120 XP</strong>
         </div>
+        <div id="sidebarInstBadge" style="font-weight:600;color:var(--text);margin-top:4px;">Student • Jauharabad</div>
+        <div id="sidebarQuota" style="color:var(--muted);margin-top:2px;">5 / 5 free AI credits today</div>
       </div>
+      <button class="btn btn-primary btn-sm" style="width:100%;" onclick="openPaymentPlansModal(null)">⚡ View Plans & Unlock</button>
     </div>
   </aside>
 
-  <!-- Main Column -->
-  <div class="main-wrap">
+  <!-- Main Content -->
+  <div class="main">
     <header class="topbar">
-      <div class="topbar-left">
-        <button class="btn btn-secondary btn-sm mobile-menu-btn" onclick="toggleMobileSidebar()">☰</button>
-        <div>
-          <div id="viewHeading" style="font-weight:700;font-size:16px;">AI Note Writer</div>
-          <div id="viewSubheading" style="font-size:12px;color:var(--muted);">Create structured notes, flashcards, quizzes, and mind maps</div>
-        </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="btn btn-secondary btn-sm mobile-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+        <span id="topTitle" style="font-weight:700;font-size:15px;">Home Workspace</span>
       </div>
-      <div class="topbar-actions">
-        <button class="btn btn-secondary btn-sm" onclick="document.getElementById('fileImportInput').click()">📂 Open File</button>
-        <input type="file" id="fileImportInput" accept=".txt,.md,.json" style="display:none;" onchange="handleFileUpload(event)" />
-        <button class="btn btn-primary btn-sm" onclick="openCheckoutModal({ type: 'pro', title: 'StudyPilot Pro Scholar', amountPkr: 499, amountUsd: 5 })">⚡ Upgrade Pro</button>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span id="topCampusChip" class="badge badge-green">📍 Jauharabad</span>
+        <button class="btn btn-secondary btn-sm" onclick="document.getElementById('fileInput').click()">📂 Import Note</button>
+        <input type="file" id="fileInput" accept=".txt,.md,.json" style="display:none;" onchange="importLocalFile(event)" />
       </div>
     </header>
 
-    <main class="content">
-      <!-- 1. AI NOTE WRITER -->
-      <section id="view-writer" class="view active">
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">Generate Study Deck & Notes</div>
-              <div class="card-sub">Enter a topic or paste raw lecture text to build structured study notes, flashcards, and MCQs</div>
+    <div id="announcementStrip" style="display:none;background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:9px 24px;font-size:13px;color:#1e40af;text-align:center;font-weight:500;"></div>
+
+    <main class="container">
+      <!-- 1. CLEAN HOME WORKSPACE -->
+      <section id="view-home" class="view active">
+        <div class="hero">
+          <h1>What would you like to master today?</h1>
+          <p>Turn lecture notes, textbook chapters, or any topic into clear summaries, flashcards, and practice quizzes.</p>
+
+          <div class="prompt-box">
+            <textarea id="homePromptInput" placeholder="Enter a topic (e.g., 'BSCS Data Structures: Binary Trees') or paste your class notes here..."></textarea>
+            <div class="prompt-toolbar">
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <select id="homeSubjectSelect" style="width:auto;padding:7px 10px;font-size:13px;">
+                  <option>Computer Science</option>
+                  <option>Chemistry</option>
+                  <option>Physics</option>
+                  <option>Mathematics</option>
+                  <option>Biology / Medical</option>
+                  <option>Commerce & Business</option>
+                  <option>English & Humanities</option>
+                </select>
+                <button class="btn btn-secondary btn-sm" onclick="quickAuditFromHome()">🩺 Audit Notes</button>
+              </div>
+              <button class="btn btn-primary" onclick="createDeckFromHome()">✨ Generate Study Deck</button>
             </div>
-            <span class="badge badge-ok" id="savedDeckCount">0 Saved Decks</span>
-          </div>
-          <div class="grid-2" style="margin-bottom:12px;">
-            <div>
-              <label>Subject / Course</label>
-              <select id="writerSubject">
-                <option>Biology</option>
-                <option>Computer Science</option>
-                <option>Chemistry</option>
-                <option>Mathematics</option>
-                <option>History</option>
-                <option>General</option>
-              </select>
-            </div>
-            <div>
-              <label>Topic Title</label>
-              <input id="writerTopic" type="text" placeholder="e.g., Cellular Respiration & ATP Synthesis" />
-            </div>
-          </div>
-          <div style="margin-bottom:12px;">
-            <label>Source Notes / Lecture Transcript (Optional — leave blank for smart outline)</label>
-            <textarea id="writerSource" placeholder="Paste textbook excerpts, key terms, or bullet notes here..."></textarea>
-          </div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <button class="btn btn-primary" onclick="generateStudyDeck()">✨ Generate Notes & Flashcards</button>
-            <button class="btn btn-secondary" onclick="addCurrentDeckToPlaylist()">➕ Add to Active Playlist</button>
           </div>
         </div>
 
-        <div id="writerOutput" class="card" style="display:none;">
-          <div class="card-header">
-            <div>
-              <div class="card-title" id="outTitle">Generated Notes</div>
-              <div class="card-sub" id="outMeta">Subject • Key Concepts</div>
-            </div>
-            <button class="btn btn-secondary btn-sm" onclick="switchView('lab')">Open in Study Lab →</button>
+        <div id="homeResultCard" class="card" style="display:none;"></div>
+
+        <div class="grid-3">
+          <div class="card" style="cursor:pointer;" onclick="switchView('lab')">
+            <div style="font-size:20px;margin-bottom:6px;">🧪</div>
+            <div class="card-title">Interactive Study Lab</div>
+            <div class="card-sub">Flashcards, MCQs, Mind Maps, Audio Podcast & Cornell sheets.</div>
           </div>
-          <div id="outSummary" style="margin-bottom:14px;"></div>
-          <div class="grid-2" id="outCardsAndMcq"></div>
+          <div class="card" style="cursor:pointer;" onclick="switchView('hub')">
+            <div style="font-size:20px;margin-bottom:6px;">📚</div>
+            <div class="card-title">Notes & Study Playlists</div>
+            <div class="card-sub">Browse free & paid teacher packs or organize exam playlists.</div>
+          </div>
+          <div class="card" style="cursor:pointer;" onclick="switchView('campus')">
+            <div style="font-size:20px;margin-bottom:6px;">🎓</div>
+            <div class="card-title">Jauharabad Campus & CGPA</div>
+            <div class="card-sub">Select your university/college badge and calculate exact CGPA.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Recent Study Decks</div>
+            <span class="badge badge-gray" id="deckCountBadge">1 Deck</span>
+          </div>
+          <div id="recentDecksGrid" class="grid-2"></div>
         </div>
       </section>
 
-      <!-- 2. NOTES CHECKER / AUDITOR -->
-      <section id="view-checker" class="view">
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">Universal Notes Auditor</div>
-              <div class="card-sub">Check clarity, structure, definitions, and potential exam gaps in your notes</div>
-            </div>
-          </div>
-          <textarea id="checkerInput" placeholder="Paste your study notes here to audit readability, key terms, and completeness..."></textarea>
-          <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
-            <button class="btn btn-primary" onclick="auditNotes()">🩺 Audit Notes</button>
-            <button class="btn btn-secondary" onclick="cleanNotesFormatting()">🧹 Auto-Format Bullets</button>
-          </div>
-        </div>
-        <div id="checkerResult" class="card" style="display:none;"></div>
-      </section>
-
-      <!-- 3. MCQ & STUDY LAB -->
+      <!-- 2. STUDY LAB -->
       <section id="view-lab" class="view">
         <div class="card">
-          <div class="card-header">
+          <div class="card-head">
             <div>
-              <div class="card-title">Interactive Study Lab</div>
-              <div class="card-sub">Switch between Flashcards, MCQ Quiz, Mind Map, Podcast Script, Essay Grader, and Cornell Sheet</div>
+              <div class="card-title">Study Lab</div>
+              <div class="card-sub">Active recall tools synced with your study progress & parental report</div>
             </div>
-            <select id="labDeckSelect" style="max-width:260px;" onchange="renderLabMode()"></select>
+            <select id="labDeckDropdown" style="max-width:260px;" onchange="renderLabView()"></select>
           </div>
-          <div class="pill-row">
-            <button class="pill active" data-mode="flashcards" onclick="setLabMode('flashcards')">🃏 Flashcards</button>
-            <button class="pill" data-mode="mcq" onclick="setLabMode('mcq')">📝 MCQ Quiz</button>
-            <button class="pill" data-mode="mindmap" onclick="setLabMode('mindmap')">🧠 Mind Map</button>
-            <button class="pill" data-mode="podcast" onclick="setLabMode('podcast')">🎙️ Podcast Mode</button>
-            <button class="pill" data-mode="essay" onclick="setLabMode('essay')">📄 Essay Grader</button>
-            <button class="pill" data-mode="cornell" onclick="setLabMode('cornell')">📋 Cornell Notes</button>
+
+          <div class="sub-tabs">
+            <button class="sub-tab active" data-lab="flashcards" onclick="setLabTab('flashcards')">🃏 Flashcards</button>
+            <button class="sub-tab" data-lab="mcq" onclick="setLabTab('mcq')">📝 MCQ Practice</button>
+            <button class="sub-tab" data-lab="mindmap" onclick="setLabTab('mindmap')">🧠 Mind Map</button>
+            <button class="sub-tab" data-lab="podcast" onclick="setLabTab('podcast')">🎙️ Audio Overview</button>
+            <button class="sub-tab" data-lab="cornell" onclick="setLabTab('cornell')">📋 Cornell Sheet</button>
           </div>
-          <div id="labStage"></div>
+
+          <div id="labContentArea"></div>
         </div>
       </section>
 
-      <!-- 4. GPA & FORMULAS -->
-      <section id="view-tools" class="view">
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-title" style="margin-bottom:10px;">Smart GPA Calculator</div>
-            <div id="gpaRows"></div>
-            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
-              <button class="btn btn-secondary btn-sm" onclick="addGpaRow()">+ Add Course</button>
-              <button class="btn btn-primary btn-sm" onclick="calculateGpa()">Calculate GPA</button>
-            </div>
-            <div id="gpaResult" style="margin-top:12px;font-weight:700;"></div>
-          </div>
-          <div class="card">
-            <div class="card-title" style="margin-bottom:10px;">Formula Vault</div>
-            <input id="formulaSearch" type="text" placeholder="Search formulas (e.g., kinetic, quadratic, molarity)..." oninput="renderFormulas()" style="margin-bottom:10px;" />
-            <div id="formulaList" style="display:grid;gap:8px;margin-bottom:12px;"></div>
-            <div class="grid-2">
-              <input id="newFormulaName" type="text" placeholder="Formula name" />
-              <input id="newFormulaExpr" type="text" placeholder="e.g., E = mc²" />
-            </div>
-            <button class="btn btn-secondary btn-sm" style="margin-top:8px;" onclick="addCustomFormula()">+ Save Formula</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- 5. TEACHER NOTES MARKETPLACE -->
-      <section id="view-marketplace" class="view">
-        <div class="grid-4" style="margin-bottom:16px;">
-          <div class="stat-box"><div class="stat-val" id="mktTotalPacks">0</div><div class="stat-lbl">Published Study Packs</div></div>
-          <div class="stat-box"><div class="stat-val" id="mktPurchasedCount">0</div><div class="stat-lbl">Unlocked in Library</div></div>
-          <div class="stat-box"><div class="stat-val" id="mktTeacherNet">PKR 0</div><div class="stat-lbl">Creator Net (80% Share)</div></div>
-          <div class="stat-box"><div class="stat-val" id="mktPlatformFee">PKR 0</div><div class="stat-lbl">Platform Fee (20% Share)</div></div>
+      <!-- 3. MARKETPLACE & PLAYLISTS -->
+      <section id="view-hub" class="view">
+        <div class="sub-tabs">
+          <button class="sub-tab active" data-hub="market" onclick="setHubTab('market')">🏪 Teacher Notes Marketplace</button>
+          <button class="sub-tab" data-hub="playlists" onclick="setHubTab('playlists')">🎧 My Study Playlists</button>
+          <button class="sub-tab" data-hub="upload" onclick="setHubTab('upload')">✍️ Teacher Upload / Update</button>
         </div>
 
-        <!-- Filter & Search -->
-        <div class="card">
-          <div class="card-header">
+        <!-- Sub-view A: Marketplace -->
+        <div id="hub-market" class="card">
+          <div class="card-head">
             <div>
-              <div class="card-title">Teacher Notes Marketplace</div>
-              <div class="card-sub">Teachers upload or update study notes (Free or Paid). Students unlock packs and save them to Playlists.</div>
+              <div class="card-title">Verified Teacher Study Packs</div>
+              <div class="card-sub">Free and paid notes uploaded by educators across Jauharabad & beyond</div>
             </div>
-            <button class="btn btn-primary btn-sm" onclick="scrollToTeacherForm()">+ Upload / Update Notes</button>
-          </div>
-          <div class="grid-3" style="margin-bottom:14px;">
-            <input id="mktSearch" type="text" placeholder="Search notes, teacher, or topic..." oninput="renderMarketplace()" />
-            <select id="mktSubjectFilter" onchange="renderMarketplace()">
-              <option value="ALL">All Subjects</option>
-              <option>Biology</option>
-              <option>Computer Science</option>
-              <option>Chemistry</option>
-              <option>Mathematics</option>
-              <option>History</option>
-              <option>General</option>
-            </select>
-            <select id="mktPriceFilter" onchange="renderMarketplace()">
-              <option value="ALL">All Notes (Free & Paid)</option>
-              <option value="FREE">Free Only</option>
-              <option value="PAID">Paid Packs Only</option>
-            </select>
-          </div>
-          <div id="marketplaceGrid" class="grid-2"></div>
-        </div>
-
-        <!-- Teacher Upload & Update Form -->
-        <div id="teacherUploadCard" class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title" id="teacherFormTitle">Teacher Upload Studio</div>
-              <div class="card-sub">Publish new notes or select an existing pack above to update its content, pricing, or title</div>
-            </div>
-            <button class="btn btn-secondary btn-sm" onclick="resetTeacherForm()">Reset Form</button>
-          </div>
-          <input type="hidden" id="editPackId" />
-          <div class="grid-3" style="margin-bottom:10px;">
-            <div>
-              <label>Teacher / Educator Name</label>
-              <input id="packTeacher" type="text" placeholder="e.g., Prof. Ayesha Khan" />
-            </div>
-            <div>
-              <label>Study Pack Title</label>
-              <input id="packTitle" type="text" placeholder="e.g., Organic Chemistry Reaction Sheet" />
-            </div>
-            <div>
-              <label>Subject</label>
-              <select id="packSubject">
-                <option>Biology</option>
-                <option>Computer Science</option>
-                <option>Chemistry</option>
-                <option>Mathematics</option>
-                <option>History</option>
-                <option>General</option>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input id="marketSearchInput" type="text" placeholder="Search topic or teacher..." style="width:200px;" oninput="renderMarketplace()" />
+              <select id="marketFilterSelect" style="width:auto;" onchange="renderMarketplace()">
+                <option value="ALL">All Packs</option>
+                <option value="FREE">Free Only</option>
+                <option value="PAID">Paid Only</option>
               </select>
             </div>
           </div>
-          <div class="grid-3" style="margin-bottom:10px;">
+          <div id="marketPacksList" class="grid-2"></div>
+        </div>
+
+        <!-- Sub-view B: Playlists -->
+        <div id="hub-playlists" class="card" style="display:none;">
+          <div class="card-head">
             <div>
-              <label>Pricing Mode</label>
-              <select id="packPricingType" onchange="togglePriceInputs()">
-                <option value="FREE">Free for Students</option>
+              <div class="card-title">Student Study Playlists</div>
+              <div class="card-sub">Group your decks and unlocked teacher notes into focused exam playlists</div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <input id="newPlaylistTitle" type="text" placeholder="New playlist name..." style="width:200px;" />
+              <button class="btn btn-primary btn-sm" onclick="createNewPlaylist()">+ Create</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label>Your Playlists</label>
+              <div id="playlistSidebarList" style="display:grid;gap:8px;"></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <strong id="selectedPlaylistName">Exam Sprint</strong>
+                <button class="btn btn-primary btn-sm" onclick="launchPlaylistInLab()">▶ Start Playlist</button>
+              </div>
+              <div style="display:flex;gap:6px;margin-bottom:10px;">
+                <select id="playlistItemPicker"></select>
+                <button class="btn btn-secondary btn-sm" onclick="appendItemToPlaylist()">Add</button>
+              </div>
+              <div id="playlistItemsBox" style="display:grid;gap:8px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-view C: Teacher Upload / Update -->
+        <div id="hub-upload" class="card" style="display:none;">
+          <div class="card-head">
+            <div>
+              <div class="card-title" id="teacherEditorHeading">Publish or Update Teacher Notes</div>
+              <div class="card-sub">Share free notes or monetize premium exam packs (80% teacher payout)</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="clearTeacherEditor()">Reset</button>
+          </div>
+          <input type="hidden" id="editingPackId" />
+          <div class="grid-3" style="margin-bottom:12px;">
+            <div>
+              <label>Teacher Name</label>
+              <input id="tName" type="text" placeholder="e.g., Prof. Muhammad Tariq" />
+            </div>
+            <div>
+              <label>Notes Title</label>
+              <input id="tTitle" type="text" placeholder="e.g., BS Physics Quantum Mechanics Notes" />
+            </div>
+            <div>
+              <label>Campus / Institute</label>
+              <select id="tInstituteSelect"></select>
+            </div>
+          </div>
+          <div class="grid-3" style="margin-bottom:12px;">
+            <div>
+              <label>Access Type</label>
+              <select id="tAccessType" onchange="toggleTeacherPriceField()">
+                <option value="FREE">Free for All Students</option>
                 <option value="PAID">Paid Study Pack</option>
               </select>
             </div>
             <div>
               <label>Price (PKR)</label>
-              <input id="packPricePkr" type="number" min="0" value="0" />
+              <input id="tPricePkr" type="number" min="0" value="0" disabled />
             </div>
             <div>
-              <label>Price (USD)</label>
-              <input id="packPriceUsd" type="number" min="0" value="0" />
+              <label>Subject</label>
+              <input id="tSubject" type="text" placeholder="e.g., Physics / Computer Science" />
             </div>
           </div>
-          <div style="margin-bottom:10px;">
-            <label>Notes Content (Paste notes or attach .txt / .md)</label>
-            <textarea id="packContent" placeholder="Write clear, exam-focused notes here..."></textarea>
-            <input type="file" accept=".txt,.md" style="margin-top:6px;" onchange="loadPackFile(event)" />
+          <div style="margin-bottom:12px;">
+            <label>Notes Content</label>
+            <textarea id="tContent" style="min-height:120px;" placeholder="Write structured exam notes, formulas, and key definitions..."></textarea>
           </div>
-          <button class="btn btn-success" onclick="saveTeacherPack()">💾 Publish / Update Study Pack</button>
+          <button class="btn btn-success" onclick="publishOrUpdatePack()">💾 Save & Publish Notes</button>
         </div>
       </section>
 
-      <!-- 6. STUDENT STUDY PLAYLISTS -->
-      <section id="view-playlists" class="view">
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-title" style="margin-bottom:10px;">Create New Study Playlist</div>
-            <div style="display:flex;gap:8px;">
-              <input id="newPlaylistName" type="text" placeholder="e.g., MDCAT Biology & Organic Prep" />
-              <button class="btn btn-primary" onclick="createPlaylist()">Create</button>
-            </div>
-            <div style="margin-top:16px;">
-              <label>Your Playlists</label>
-              <div id="playlistSelectorList" style="display:grid;gap:8px;"></div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <div class="card-title" id="activePlaylistTitle">Select a Playlist</div>
-                <div class="card-sub" id="activePlaylistStats">0 items • 0% completed</div>
-              </div>
-              <button class="btn btn-primary btn-sm" onclick="playCurrentPlaylist()">▶ Play Playlist in Lab</button>
-            </div>
-            <div style="display:flex;gap:8px;margin-bottom:12px;">
-              <select id="addToPlaylistSelect" style="flex:1;"></select>
-              <button class="btn btn-secondary btn-sm" onclick="addSelectedItemToPlaylist()">+ Add Item</button>
-            </div>
-            <div id="playlistItemsContainer" style="display:grid;gap:8px;"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 7. PRO & MULTI-GATEWAY CHECKOUT -->
-      <section id="view-billing" class="view">
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-title">StudyPilot Pro Scholar</div>
-            <div class="card-sub" style="margin-bottom:12px;">Unlimited AI decks, ad-free workspace, priority marketplace access & cloud sync</div>
-            <ul style="padding-left:18px;font-size:14px;margin-bottom:14px;display:grid;gap:6px;">
-              <li>Unlimited AI Note Writer, Auditor & Essay Grader generations</li>
-              <li>Zero banner ads or rewarded ad interruptions</li>
-              <li>Unlock all Pro study templates & offline playlist exports</li>
-            </ul>
-            <button class="btn btn-primary" onclick="openCheckoutModal({ type: 'pro', title: 'StudyPilot Pro Scholar (Monthly)', amountPkr: 499, amountUsd: 5 })">
-              Checkout Pro — PKR 499 / $5
-            </button>
-
-            <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);">
-              <label>Have a Promo / Demo License Code?</label>
-              <div style="display:flex;gap:8px;">
-                <input id="promoCodeInput" type="text" placeholder="Enter PRO-DEMO-2026" />
-                <button class="btn btn-secondary" onclick="redeemPromoCode()">Activate</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-title" style="margin-bottom:10px;">Order & Payment Receipts</div>
-            <div id="receiptsList" style="display:grid;gap:10px;font-size:13px;"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 8. ADS & MONETIZATION SETTINGS -->
-      <section id="view-revenue" class="view">
+      <!-- 4. JAUHARABAD CAMPUS DIRECTORY & UNIVERSITY-SPECIFIC CGPA CALCULATOR -->
+      <section id="view-campus" class="view">
+        <!-- University-Specific CGPA Calculator -->
         <div class="card">
-          <div class="card-header">
+          <div class="card-head">
             <div>
-              <div class="card-title">App Monetization & Ad Slots</div>
-              <div class="card-sub">Earn via Sponsor Banners, Rewarded AI Credits, Teacher Marketplace Commission (20%), and Pro Subscriptions</div>
+              <div class="card-title">University-Specific CGPA & GPA Calculator</div>
+              <div class="card-sub">Select your University or Board first — grading points and passing criteria adjust automatically</div>
             </div>
-            <button class="btn btn-warning btn-sm" onclick="openRewardedAdModal()">🎬 Test Rewarded Ad (+2 Credits)</button>
+            <span id="uniScaleBadge" class="badge badge-blue">4.00 Scale</span>
           </div>
-          <div class="grid-2" style="margin-bottom:12px;">
+
+          <div class="grid-2" style="margin-bottom:14px;">
             <div>
-              <label>Sponsor / Partner Title</label>
-              <input id="sponsorTitleInput" type="text" placeholder="StudyPilot Exam Prep Bundle" />
+              <label>1. Select Your University / Academic System</label>
+              <select id="cgpaUniSelect" onchange="onUniversityChange()">
+                <option value="UE_JBD">University of Education (UE) — Jauharabad Campus</option>
+                <option value="UOS">University of Sargodha (UoS) / Affiliated Colleges Jauharabad</option>
+                <option value="VU_JBD">Virtual University (VU) — Civil Lines Campus Jauharabad</option>
+                <option value="HEC_COMSATS">COMSATS / HEC Standard 4.0 Grading Policy</option>
+                <option value="NUST_FAST">NUST / FAST-NUCES Relative 4.0 Scale</option>
+                <option value="BISE_SGD">Intermediate / Matric (PGC, Aspire, Forces, DPS — BISE Sargodha %)</option>
+              </select>
             </div>
             <div>
-              <label>Sponsor Call-to-Action Text</label>
-              <input id="sponsorCtaInput" type="text" placeholder="Get Past Papers & Mock Tests" />
+              <label>Previous CGPA & Completed Credits (Optional — for Cumulative CGPA)</label>
+              <div class="grid-2">
+                <input id="prevCgpaInput" type="number" step="0.01" min="0" max="4" placeholder="Prev CGPA (e.g. 3.45)" oninput="computeUniversityCgpa()" />
+                <input id="prevCreditsInput" type="number" min="0" placeholder="Prev Credits (e.g. 48)" oninput="computeUniversityCgpa()" />
+              </div>
             </div>
           </div>
-          <div class="grid-2" style="margin-bottom:12px;">
+
+          <div id="uniCriteriaBanner" class="tile" style="margin-bottom:14px;font-size:13px;"></div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <label style="margin:0;">2. Enter Current Semester Courses (Marks % or Letter Grade)</label>
+            <button class="btn btn-secondary btn-sm" onclick="addCgpaCourseRow()">+ Add Subject</button>
+          </div>
+          <div id="cgpaCoursesContainer" style="display:grid;gap:8px;margin-bottom:14px;"></div>
+
+          <div class="tile" style="background:var(--primary-soft);border-color:#bfdbfe;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
             <div>
-              <label>Sponsor Link URL</label>
-              <input id="sponsorUrlInput" type="text" placeholder="https://chmsafwan64.github.io/StudyPilot/" />
+              <div style="font-size:12px;color:var(--primary);font-weight:700;">CALCULATED RESULT</div>
+              <div id="cgpaOutputMain" style="font-size:22px;font-weight:800;">SGPA: 0.00 / 4.00</div>
+              <div id="cgpaOutputSub" style="font-size:13px;color:var(--muted);">Enter marks (%) or select grades to calculate</div>
             </div>
-            <div>
-              <label>Optional Google AdSense Client ID (e.g., ca-pub-XXXXXXXXXXXXXXXX)</label>
-              <input id="adsenseClientInput" type="text" placeholder="ca-pub-..." />
+            <button class="btn btn-primary" onclick="computeUniversityCgpa()">Recalculate</button>
+          </div>
+        </div>
+
+        <!-- Student Identity Badge & Jauharabad Institutes -->
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:4px;">Your Student Identity Badge</div>
+            <div class="card-sub" style="margin-bottom:12px;">Select your Jauharabad institute to display your verified campus badge</div>
+            <div style="display:grid;gap:10px;">
+              <div>
+                <label>Student Full Name</label>
+                <input id="studentNameInput" type="text" placeholder="e.g., Safwan" />
+              </div>
+              <div>
+                <label>Roll / Registration No.</label>
+                <input id="studentRollInput" type="text" placeholder="e.g., BSF2300142" />
+              </div>
+              <div>
+                <label>Educational Institute (Jauharabad)</label>
+                <select id="studentInstituteSelect"></select>
+              </div>
+              <button class="btn btn-primary" onclick="saveStudentProfile()">Save Student Badge</button>
             </div>
           </div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <button class="btn btn-primary" onclick="saveMonetizationSettings()">Save Monetization Settings</button>
-            <button class="btn btn-secondary" onclick="toggleSponsorBannerPreview()">Toggle Banner Visibility</button>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Jauharabad Educational Institutes</div>
+                <div class="card-sub">Universities, Colleges & Schools in Jauharabad, District Khushab</div>
+              </div>
+              <span class="badge badge-green" id="instCountBadge">15 Institutes</span>
+            </div>
+            <div id="jauharabadInstList" style="max-height:270px;overflow-y:auto;display:grid;gap:8px;margin-bottom:12px;"></div>
+            <div style="border-top:1px solid var(--border);padding-top:10px;">
+              <label>Register Another School / College / University</label>
+              <div class="grid-2" style="margin-bottom:8px;">
+                <input id="newInstName" type="text" placeholder="Institute Name" />
+                <select id="newInstLevel">
+                  <option value="University">University</option>
+                  <option value="College">College</option>
+                  <option value="School">School</option>
+                </select>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <input id="newInstSector" type="text" placeholder="Sector & Address (e.g., Civil Lines, Jauharabad)" style="flex:1;" />
+                <button class="btn btn-secondary btn-sm" onclick="registerNewInstitute()">+ Register</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. PARENTAL CONTROL & KID PERFORMANCE PORTAL -->
+      <section id="view-parent" class="view">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Parental Control & Student Performance Portal</div>
+              <div class="card-sub">Parents can monitor study consistency, quiz accuracy, completed playlists, and manage purchase locks</div>
+            </div>
+            <span id="parentStatusBadge" class="badge badge-amber">Parent View Locked</span>
+          </div>
+
+          <div id="parentLoginBox" class="tile" style="margin-bottom:16px;">
+            <div class="grid-3" style="align-items:end;">
+              <div>
+                <label>Student Link Code (Share with Parents)</label>
+                <input id="studentLinkCodeDisplay" type="text" readonly />
+              </div>
+              <div>
+                <label>Enter Parent PIN (Default: 1234)</label>
+                <input id="parentPinInput" type="password" placeholder="Enter 4-digit Parent PIN" />
+              </div>
+              <div>
+                <button class="btn btn-primary" style="width:100%;" onclick="unlockParentDashboard()">🔓 Open Parent Report</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="parentDashboardContent" style="display:none;">
+            <div class="grid-4" style="margin-bottom:16px;">
+              <div class="tile">
+                <div style="font-size:12px;color:var(--muted);">Study XP Earned</div>
+                <div id="pStatXp" style="font-size:22px;font-weight:800;">0 XP</div>
+              </div>
+              <div class="tile">
+                <div style="font-size:12px;color:var(--muted);">Quiz Accuracy</div>
+                <div id="pStatAccuracy" style="font-size:22px;font-weight:800;color:var(--success);">100%</div>
+              </div>
+              <div class="tile">
+                <div style="font-size:12px;color:var(--muted);">Decks Mastered</div>
+                <div id="pStatDecks" style="font-size:22px;font-weight:800;">0</div>
+              </div>
+              <div class="tile">
+                <div style="font-size:12px;color:var(--muted);">Playlist Progress</div>
+                <div id="pStatPlaylist" style="font-size:22px;font-weight:800;">0%</div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="tile">
+                <div class="card-title" style="margin-bottom:8px;">Parental Controls & Guardrails</div>
+                <div style="display:grid;gap:10px;font-size:13px;">
+                  <label style="display:flex;align-items:center;gap:8px;color:var(--text);cursor:pointer;">
+                    <input type="checkbox" id="pRequireApprovalChk" onchange="saveParentControls()" />
+                    Require Parent Approval before Paid Notes / Plan purchases
+                  </label>
+                  <div>
+                    <label>Daily Study Target (Decks / Quizzes per day)</label>
+                    <input type="number" id="pDailyGoalInput" min="1" max="20" value="3" onchange="saveParentControls()" />
+                  </div>
+                  <div>
+                    <label>Change Parent PIN</label>
+                    <div style="display:flex;gap:8px;">
+                      <input type="password" id="newParentPinInput" placeholder="New 4-digit PIN" />
+                      <button class="btn btn-secondary btn-sm" onclick="updateParentPin()">Update PIN</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tile">
+                <div class="card-title" style="margin-bottom:8px;">Recent Student Activity Log</div>
+                <div id="parentActivityFeed" style="display:grid;gap:6px;font-size:13px;max-height:190px;overflow-y:auto;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. STEALTH OWNER CONSOLE (Invisible until Owner logs in with Email + WhatsApp + PIN) -->
+      <section id="view-owner" class="view">
+        <div class="card" style="border-color:#93c5fd;">
+          <div class="card-head">
+            <div>
+              <div class="card-title">🛡️ Owner Command Console</div>
+              <div class="card-sub">Authenticated: ch.msafwan64@gmail.com • +923155638532</div>
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="lockAndHideOwnerConsole()">🔒 Lock & Hide Owner Tab</button>
+          </div>
+
+          <div class="grid-4" style="margin-bottom:16px;">
+            <div class="tile"><div style="font-size:12px;color:var(--muted);">Pending TIDs</div><div id="oPendingCount" style="font-size:20px;font-weight:800;">0</div></div>
+            <div class="tile"><div style="font-size:12px;color:var(--muted);">Approved Revenue</div><div id="oRevenueTotal" style="font-size:20px;font-weight:800;color:var(--success);">PKR 0</div></div>
+            <div class="tile"><div style="font-size:12px;color:var(--muted);">Marketplace Packs</div><div id="oPackCount" style="font-size:20px;font-weight:800;">0</div></div>
+            <div class="tile"><div style="font-size:12px;color:var(--muted);">Registered Campuses</div><div id="oCampusCount" style="font-size:20px;font-weight:800;">0</div></div>
+          </div>
+
+          <div class="grid-2">
+            <!-- Payment Check-In Queue -->
+            <div class="tile">
+              <div class="card-title" style="margin-bottom:8px;">Payment TID Check-In Queue</div>
+              <div id="ownerPaymentsList" style="display:grid;gap:8px;max-height:260px;overflow-y:auto;"></div>
+            </div>
+
+            <!-- Payment Wallets, Announcement & Security -->
+            <div class="tile">
+              <div class="card-title" style="margin-bottom:8px;">Wallets, Global Notice & Owner PIN</div>
+              <div style="display:grid;gap:8px;">
+                <input id="oJazzCash" type="text" placeholder="JazzCash Account" />
+                <input id="oEasyPaisa" type="text" placeholder="EasyPaisa Account" />
+                <input id="oBankIban" type="text" placeholder="Bank / Raast IBAN" />
+                <input id="oGlobalNotice" type="text" placeholder="Global top announcement banner (leave blank to hide)" />
+                <div style="display:flex;gap:8px;">
+                  <input id="oNewPin" type="password" placeholder="New Owner PIN (current: 7234)" />
+                  <button class="btn btn-primary btn-sm" onclick="saveOwnerConfig()">Save All</button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
     </main>
 
-    <!-- Bottom Sponsor / Ad Banner -->
-    <div id="sponsorBanner" class="ad-banner">
-      <div>
-        <span class="ad-tag">SPONSORED</span>
-        <strong id="bannerTitleText">StudyPilot Exam Prep Bundle</strong> —
-        <span id="bannerCtaText">Get Past Papers & Mock Tests</span>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <button class="btn btn-warning btn-sm" onclick="openRewardedAdModal()">🎬 Watch Ad (+2 Credits)</button>
-        <a id="bannerLinkBtn" href="#billing" onclick="switchView('billing');return false;" class="btn btn-primary btn-sm">Go Ad-Free</a>
-      </div>
+    <!-- Subtle Sponsor Strip (Hidden automatically on paid plans) -->
+    <div id="sponsorStrip" class="sponsor-strip">
+      <span>Sponsored • Upgrade to Pro Scholar for ad-free unlimited AI study tools & Jauharabad past papers.</span>
+      <button class="btn btn-secondary btn-sm" onclick="openPaymentPlansModal(null)">View Plans</button>
     </div>
   </div>
 </div>
 
-<!-- Multi-Gateway Checkout Modal -->
-<div id="checkoutModal" class="modal-backdrop">
+<!-- ENGAGING AUTOMATIC PAYMENT & PLANS MODAL (Opens whenever user clicks paid notes or upgrade) -->
+<div id="paymentPlansModal" class="modal-backdrop">
   <div class="modal">
-    <div class="card-header">
+    <div class="card-head">
       <div>
-        <div class="card-title" id="checkoutItemTitle">Checkout</div>
-        <div class="card-sub" id="checkoutOrderRef">Order Ref: SP-000000</div>
+        <div class="card-title" id="modalCheckoutHeading">Choose Your StudyPilot Plan</div>
+        <div class="card-sub" id="modalCheckoutSub">Unlock full access with instant JazzCash, EasyPaisa, Bank/Raast, or Card verification</div>
       </div>
-      <button class="btn btn-secondary btn-sm" onclick="closeCheckoutModal()">✕</button>
+      <button class="btn btn-secondary btn-sm" onclick="closePaymentPlansModal()">✕</button>
     </div>
 
-    <div class="stat-box" style="margin-bottom:12px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span>Total Due:</span>
-        <strong id="checkoutAmountDisplay" style="font-size:18px;">PKR 499 ($5)</strong>
+    <!-- Single Paid Note Option (Shown automatically when user clicks a paid teacher pack) -->
+    <div id="singlePackPlanSlot" style="display:none;margin-bottom:14px;"></div>
+
+    <!-- Interactive Engaging Plan Cards -->
+    <div class="grid-3" style="margin-bottom:16px;">
+      <div class="plan-card" id="plan-sprint" onclick="selectPlanOption('sprint', 'Exam Sprint Pass (7 Days)', 199, 2)">
+        <div style="font-size:12px;font-weight:700;color:var(--muted);">QUICK BOOST</div>
+        <div style="font-size:18px;font-weight:800;margin:4px 0;">PKR 199 <span style="font-size:12px;font-weight:500;">/ 7 days</span></div>
+        <div style="font-size:12px;color:var(--muted);">Unlimited AI decks & quizzes for exam week + ad-free mode.</div>
       </div>
-    </div>
 
-    <div style="margin-bottom:12px;">
-      <label>Select Payment Method</label>
-      <select id="paymentMethodSelect" onchange="renderPaymentInstructions()">
-        <option value="JAZZCASH">JazzCash (Mobile Wallet — PK)</option>
-        <option value="EASYPAISA">EasyPaisa (Mobile Wallet — PK)</option>
-        <option value="BANK_RAAST">Bank Transfer / Raast IBAN</option>
-        <option value="CARD_STRIPE">International Card / Stripe Link</option>
-      </select>
-    </div>
-
-    <div id="paymentInstructionsBox" class="stat-box" style="margin-bottom:12px;font-size:13px;"></div>
-
-    <div class="grid-2" style="margin-bottom:12px;">
-      <div>
-        <label>Your Name or WhatsApp / Email</label>
-        <input id="payerContactInput" type="text" placeholder="e.g., +92 300 1234567" />
+      <div class="plan-card selected" id="plan-pro" onclick="selectPlanOption('pro', 'Pro Scholar (Monthly)', 499, 5)">
+        <span class="plan-ribbon">MOST POPULAR</span>
+        <div style="font-size:12px;font-weight:700;color:var(--primary);">PRO SCHOLAR</div>
+        <div style="font-size:18px;font-weight:800;margin:4px 0;">PKR 499 <span style="font-size:12px;font-weight:500;">/ month</span></div>
+        <div style="font-size:12px;color:var(--muted);">Unlimited AI tools, zero ads, all free & discounted notes + priority support.</div>
       </div>
-      <div>
-        <label>Transaction ID / Reference (TID)</label>
-        <input id="paymentTidInput" type="text" placeholder="e.g., TID-9843210" />
+
+      <div class="plan-card" id="plan-semester" onclick="selectPlanOption('semester', 'Semester All-Access (6 Months)', 1499, 15)">
+        <span class="plan-ribbon">SAVE 50%</span>
+        <div style="font-size:12px;font-weight:700;color:var(--accent);">SEMESTER PASS</div>
+        <div style="font-size:18px;font-weight:800;margin:4px 0;">PKR 1,499 <span style="font-size:12px;font-weight:500;">/ 6 mos</span></div>
+        <div style="font-size:12px;color:var(--muted);">Full semester coverage + unlocks all Paid Teacher Packs automatically.</div>
       </div>
     </div>
 
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button class="btn btn-success" style="flex:1;" onclick="verifyAndCompletePayment()">✅ Verify TID & Unlock Now</button>
-      <button class="btn btn-secondary" onclick="sendPaymentReceiptWhatsApp()">💬 Send Receipt on WhatsApp</button>
+    <!-- Payment Method & TID Submission -->
+    <div class="tile" style="margin-bottom:14px;">
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div>
+          <label>Payment Method</label>
+          <select id="checkoutMethodSelect" onchange="updateCheckoutInstructions()">
+            <option value="JAZZCASH">JazzCash Mobile Account</option>
+            <option value="EASYPAISA">EasyPaisa Mobile Account</option>
+            <option value="BANK">Bank Transfer / Raast IBAN</option>
+            <option value="CARD">Debit / Credit Card (WhatsApp Link)</option>
+          </select>
+        </div>
+        <div>
+          <label>Selected Amount</label>
+          <input id="checkoutSelectedSummary" type="text" readonly style="font-weight:700;" />
+        </div>
+      </div>
+      <div id="checkoutWalletDetails" style="font-size:13px;background:#fff;padding:10px 12px;border-radius:10px;border:1px solid var(--border);margin-bottom:10px;"></div>
+      <div class="grid-2">
+        <div>
+          <label>Your Name / WhatsApp Number</label>
+          <input id="checkoutBuyerInput" type="text" placeholder="e.g., Ali Hassan — 0300-1234567" />
+        </div>
+        <div>
+          <label>Transaction ID (TID / Reference)</label>
+          <input id="checkoutTidInput" type="text" placeholder="Enter TID after sending payment" />
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn btn-primary" style="flex:1;" onclick="submitPaymentForCheckIn()">✅ Submit Payment for Verification</button>
+      <button class="btn btn-secondary" onclick="sendCheckoutWhatsApp()">💬 Send Receipt on WhatsApp</button>
     </div>
   </div>
 </div>
 
-<!-- Rewarded Ad Modal -->
-<div id="rewardedAdModal" class="modal-backdrop">
-  <div class="modal">
-    <div class="card-header">
-      <div class="card-title">Sponsor Spotlight Reward</div>
-      <button class="btn btn-secondary btn-sm" onclick="closeRewardedAdModal()">✕</button>
+<!-- STEALTH OWNER LOGIN MODAL (Hidden from normal UI; triggered only by secret 5-tap or Alt+Shift+O) -->
+<div id="stealthOwnerModal" class="modal-backdrop">
+  <div class="modal" style="max-width:440px;">
+    <div class="card-head">
+      <div>
+        <div class="card-title">Owner Verification</div>
+        <div class="card-sub">Restricted to verified app owner</div>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="closeStealthOwnerModal()">✕</button>
     </div>
-    <p style="font-size:14px;color:var(--muted);margin-bottom:14px;">
-      Watch this quick sponsor highlight to earn <strong>+2 Bonus AI Study Credits</strong> immediately.
-    </p>
-    <div class="stat-box" style="margin-bottom:14px;text-align:center;">
-      <div style="font-weight:700;font-size:15px;margin-bottom:4px;">StudyPilot Creator & Teacher Hub</div>
-      <div style="font-size:13px;color:var(--muted);">Upload structured notes, build playlists, and revise faster with active recall.</div>
-      <div id="adCountdownText" style="margin-top:10px;font-weight:700;color:var(--primary);">Reward ready in 3s...</div>
+    <div style="display:grid;gap:10px;margin-bottom:14px;">
+      <div>
+        <label>Owner Email</label>
+        <input id="authOwnerEmail" type="email" placeholder="Enter owner email" />
+      </div>
+      <div>
+        <label>Owner WhatsApp</label>
+        <input id="authOwnerWa" type="text" placeholder="Enter owner WhatsApp (+92...)" />
+      </div>
+      <div>
+        <label>Security PIN</label>
+        <input id="authOwnerPin" type="password" placeholder="Enter 4-digit PIN" />
+      </div>
     </div>
-    <button id="claimAdRewardBtn" class="btn btn-success" style="width:100%;" disabled onclick="claimRewardedAdCredits()">Claim +2 AI Credits</button>
+    <button class="btn btn-primary" style="width:100%;" onclick="verifyOwnerCredentials()">Unlock Owner Mode</button>
   </div>
 </div>
 
 <div id="toast" class="toast"></div>
 
 <script>
-  const OWNER_WA = '92355638532';
-  const STORAGE_KEY = 'studypilot_v4_state';
+  // Saved Owner Identity
+  const OWNER_IDENTITY = {
+    email: 'ch.msafwan64@gmail.com',
+    whatsappDigits: '923155638532',
+    defaultPin: '7234'
+  };
 
-  const DEFAULT_STATE = {
-    isPro: false,
+  // Educational Institutes in Jauharabad (District Khushab, Punjab, Pakistan)
+  const JAUHARABAD_INSTITUTES = [
+    { id: 'ue-jbd', name: 'University of Education (UE) — Jauharabad Campus', level: 'University', sector: 'Public • Asif Colony / Bypass Road, Jauharabad', verified: true },
+    { id: 'vu-jbd', name: 'Virtual University (VU) — Jauharabad Campus', level: 'University', sector: 'Public • 13/B Civil Lines, Jauharabad', verified: true },
+    { id: 'ggc-jbd', name: 'Govt. Graduate College Jauharabad', level: 'College', sector: 'Public • College Road, Main Bazar, Jauharabad', verified: true },
+    { id: 'gjcw-jbd', name: 'Govt. Jauhar College for Women, Jauharabad', level: 'College', sector: 'Public • Opposite Shahid Ashraf Park, Jauharabad', verified: true },
+    { id: 'gacc-jbd', name: 'Govt. Associate College of Commerce, Jauharabad', level: 'College', sector: 'Public • Near DHQ Hospital, Jauharabad', verified: true },
+    { id: 'gct-jbd', name: 'Government College of Technology (GCT), Jauharabad', level: 'College', sector: 'Public • Opposite DHQ Hospital, Jauharabad', verified: true },
+    { id: 'gtti-jbd', name: 'Govt. Technical Training Institute, Jauharabad', level: 'College', sector: 'Public • Jauharabad', verified: true },
+    { id: 'pgc-jbd', name: 'Punjab Group of Colleges (PGC), Jauharabad', level: 'College', sector: 'Private • Mianwali Road, Jauharabad', verified: true },
+    { id: 'ric-jbd', name: 'Riphah International College, Jauharabad', level: 'College', sector: 'Private • 28-B Civil Lines, Bypass Road, Jauharabad', verified: true },
+    { id: 'aspire-jbd', name: 'Aspire Group of Colleges, Jauharabad', level: 'College', sector: 'Private • Sujra Colony, Jauharabad', verified: true },
+    { id: 'ilm-jbd', name: 'ILM College, Jauharabad', level: 'College', sector: 'Private • Iftikhar Town, Jauharabad', verified: true },
+    { id: 'cgc-jbd', name: 'Career Group of Colleges (CGC), Jauharabad', level: 'College', sector: 'Private • Bypass Road, Civil Lines, Jauharabad', verified: true },
+    { id: 'alrehman-jbd', name: 'Al-Rehman College of Health Sciences, Jauharabad', level: 'College', sector: 'Private • Hadali Road, Jauharabad', verified: true },
+    { id: 'pilc-jbd', name: 'Pakistan International Law College, Jauharabad', level: 'College', sector: 'Private • Main Hadali Road, Jauharabad', verified: true },
+    { id: 'forces-jbd', name: 'Forces School & College System, Jauharabad', level: 'School', sector: 'Private • 15-B Civil Lines, Jauharabad', verified: true },
+    { id: 'dps-jbd', name: 'Divisional Public School & College (DPS), Jauharabad', level: 'School', sector: 'Semi-Govt • Jauharabad', verified: true }
+  ];
+
+  // University-Specific Grading Scales & CGPA Criteria
+  const UNIVERSITY_CGPA_RULES = {
+    UE_JBD: {
+      name: 'University of Education (UE) — Jauharabad Campus',
+      maxScale: 4.0,
+      criteriaNote: 'UE Semester System (4.00 Scale): 85%+ = 4.00 (A), 80–84% = 3.70 (A-), 75–79% = 3.30 (B+), 70–74% = 3.00 (B), 65–69% = 2.70 (B-), 61–64% = 2.30 (C+), 58–60% = 2.00 (C), 55–57% = 1.70 (C-), 50–54% = 1.00 (D), Below 50% = 0.00 (F). Minimum 2.00 CGPA required for degree.',
+      mapPercentToGp: (p) => {
+        if (p >= 85) return { gp: 4.0, letter: 'A' };
+        if (p >= 80) return { gp: 3.7, letter: 'A-' };
+        if (p >= 75) return { gp: 3.3, letter: 'B+' };
+        if (p >= 70) return { gp: 3.0, letter: 'B' };
+        if (p >= 65) return { gp: 2.7, letter: 'B-' };
+        if (p >= 61) return { gp: 2.3, letter: 'C+' };
+        if (p >= 58) return { gp: 2.0, letter: 'C' };
+        if (p >= 55) return { gp: 1.7, letter: 'C-' };
+        if (p >= 50) return { gp: 1.0, letter: 'D' };
+        return { gp: 0.0, letter: 'F' };
+      }
+    },
+    UOS: {
+      name: 'University of Sargodha (UoS) / Affiliated Colleges',
+      maxScale: 4.0,
+      criteriaNote: 'UoS Linear Percentage-to-GP Formula: 80%+ = 4.00 (A), 65–79% = 3.00–3.99 (B, +0.067 per mark above 65), 50–64% = 2.00–2.99 (C, +0.067 per mark above 50), 40–49% = 1.00–1.90 (D), Below 40% = 0.00 (F).',
+      mapPercentToGp: (p) => {
+        if (p >= 80) return { gp: 4.0, letter: 'A' };
+        if (p >= 65) return { gp: Number((3.0 + (p - 65) * 0.066).toFixed(2)), letter: 'B' };
+        if (p >= 50) return { gp: Number((2.0 + (p - 50) * 0.066).toFixed(2)), letter: 'C' };
+        if (p >= 40) return { gp: Number((1.0 + (p - 40) * 0.1).toFixed(2)), letter: 'D' };
+        return { gp: 0.0, letter: 'F' };
+      }
+    },
+    VU_JBD: {
+      name: 'Virtual University (VU) — Jauharabad Campus',
+      maxScale: 4.0,
+      criteriaNote: 'Virtual University Grading: 90%+ = 4.00 (A+), 85–89% = 4.00 (A), 80–84% = 3.66 (A-), 75–79% = 3.33 (B+), 71–74% = 3.00 (B), 68–70% = 2.66 (B-), 61–67% = 2.00 (C), 50–60% = 1.00 (D), Below 50% = 0.00 (F).',
+      mapPercentToGp: (p) => {
+        if (p >= 90) return { gp: 4.0, letter: 'A+' };
+        if (p >= 85) return { gp: 4.0, letter: 'A' };
+        if (p >= 80) return { gp: 3.66, letter: 'A-' };
+        if (p >= 75) return { gp: 3.33, letter: 'B+' };
+        if (p >= 71) return { gp: 3.0, letter: 'B' };
+        if (p >= 68) return { gp: 2.66, letter: 'B-' };
+        if (p >= 61) return { gp: 2.0, letter: 'C' };
+        if (p >= 50) return { gp: 1.0, letter: 'D' };
+        return { gp: 0.0, letter: 'F' };
+      }
+    },
+    HEC_COMSATS: {
+      name: 'COMSATS / HEC Standard 4.0 Policy',
+      maxScale: 4.0,
+      criteriaNote: 'HEC / COMSATS Scale: 85%+ = 4.00 (A), 80–84% = 3.66 (A-), 75–79% = 3.33 (B+), 71–74% = 3.00 (B), 68–70% = 2.66 (B-), 64–67% = 2.33 (C+), 61–63% = 2.00 (C), 58–60% = 1.66 (C-), 54–57% = 1.30 (D+), 50–53% = 1.00 (D), <50% = 0.00 (F).',
+      mapPercentToGp: (p) => {
+        if (p >= 85) return { gp: 4.0, letter: 'A' };
+        if (p >= 80) return { gp: 3.66, letter: 'A-' };
+        if (p >= 75) return { gp: 3.33, letter: 'B+' };
+        if (p >= 71) return { gp: 3.0, letter: 'B' };
+        if (p >= 68) return { gp: 2.66, letter: 'B-' };
+        if (p >= 64) return { gp: 2.33, letter: 'C+' };
+        if (p >= 61) return { gp: 2.0, letter: 'C' };
+        if (p >= 58) return { gp: 1.66, letter: 'C-' };
+        if (p >= 54) return { gp: 1.3, letter: 'D+' };
+        if (p >= 50) return { gp: 1.0, letter: 'D' };
+        return { gp: 0.0, letter: 'F' };
+      }
+    },
+    NUST_FAST: {
+      name: 'NUST / FAST-NUCES 4.0 Scale',
+      maxScale: 4.0,
+      criteriaNote: 'NUST / FAST Scale: 86%+ = 4.00 (A), 82–85% = 3.67 (A-), 78–81% = 3.33 (B+), 74–77% = 3.00 (B), 70–73% = 2.67 (B-), 66–69% = 2.33 (C+), 62–65% = 2.00 (C), 58–61% = 1.67 (C-), 54–57% = 1.33 (D+), 50–53% = 1.00 (D), <50% = 0.00 (F).',
+      mapPercentToGp: (p) => {
+        if (p >= 86) return { gp: 4.0, letter: 'A' };
+        if (p >= 82) return { gp: 3.67, letter: 'A-' };
+        if (p >= 78) return { gp: 3.33, letter: 'B+' };
+        if (p >= 74) return { gp: 3.0, letter: 'B' };
+        if (p >= 70) return { gp: 2.67, letter: 'B-' };
+        if (p >= 66) return { gp: 2.33, letter: 'C+' };
+        if (p >= 62) return { gp: 2.0, letter: 'C' };
+        if (p >= 58) return { gp: 1.67, letter: 'C-' };
+        if (p >= 54) return { gp: 1.33, letter: 'D+' };
+        if (p >= 50) return { gp: 1.0, letter: 'D' };
+        return { gp: 0.0, letter: 'F' };
+      }
+    },
+    BISE_SGD: {
+      name: 'Intermediate / Matric — BISE Sargodha % Equivalent',
+      maxScale: 4.0,
+      criteriaNote: 'Board Percentage to 4.00 Equivalent: 80%+ = 4.00 (A+ Grade), 70–79% = 3.50 (A Grade), 60–69% = 3.00 (B Grade), 50–59% = 2.50 (C Grade), 40–49% = 2.00 (D Grade), 33–39% = 1.00 (E Grade), <33% = 0.00 (Fail).',
+      mapPercentToGp: (p) => {
+        if (p >= 80) return { gp: 4.0, letter: 'A+' };
+        if (p >= 70) return { gp: 3.5, letter: 'A' };
+        if (p >= 60) return { gp: 3.0, letter: 'B' };
+        if (p >= 50) return { gp: 2.5, letter: 'C' };
+        if (p >= 40) return { gp: 2.0, letter: 'D' };
+        if (p >= 33) return { gp: 1.0, letter: 'E' };
+        return { gp: 0.0, letter: 'F' };
+      }
+    }
+  };
+
+  const STATE_KEY = 'studypilot_clean_v5';
+  const INITIAL_STATE = {
+    planTier: 'FREE', // FREE | SPRINT | PRO | SEMESTER
     xp: 120,
     dailyUsed: 0,
     dailyLimit: 5,
-    lastQuotaDate: new Date().toISOString().slice(0, 10),
+    lastDate: new Date().toISOString().slice(0, 10),
+    quizTotal: 1,
+    quizCorrect: 1,
+    ownerPin: OWNER_IDENTITY.defaultPin,
+    ownerConfig: {
+      jazzcash: '0315-5638532 (StudyPilot AI)',
+      easypaisa: '0315-5638532 (StudyPilot AI)',
+      bankIban: 'PK36MEZN0001230109876543 (Raast / Meezan)',
+      globalNotice: ''
+    },
+    studentProfile: {
+      name: 'Safwan',
+      rollNo: 'JBD-2026-01',
+      instituteId: 'ue-jbd',
+      linkCode: 'SP-JBD-7234'
+    },
+    parentControls: {
+      pin: '1234',
+      requirePurchaseApproval: false,
+      dailyGoal: 3
+    },
+    institutes: structuredClone(JAUHARABAD_INSTITUTES),
+    cgpaUni: 'UE_JBD',
+    cgpaCourses: [
+      { name: 'Data Structures & Algorithms', credits: 4, marks: 86 },
+      { name: 'Database Systems', credits: 3, marks: 79 },
+      { name: 'Linear Algebra', credits: 3, marks: 82 }
+    ],
     decks: [
       {
-        id: 'deck-bio-1',
-        title: 'Cell Membrane & Osmosis',
-        subject: 'Biology',
+        id: 'deck-1',
+        title: 'Data Structures: Binary Search Trees',
+        subject: 'Computer Science',
         summary: [
-          'Phospholipid bilayer provides selective semi-permeability with hydrophilic heads and hydrophobic tails.',
-          'Osmosis is the passive movement of water from high to low water potential across a semi-permeable membrane.',
-          'Active transport moves solutes against their concentration gradient using ATP and carrier proteins.'
+          'In a Binary Search Tree (BST), all keys in the left subtree are smaller than the node key, and all keys in the right subtree are larger.',
+          'Average search, insertion, and deletion run in O(log n) time when balanced, degrading to O(n) if skewed.',
+          'In-order traversal (Left → Root → Right) visits all BST nodes in sorted ascending order.'
         ],
         flashcards: [
-          { q: 'What drives osmosis?', a: 'Water potential gradient across a selectively permeable membrane.' },
-          { q: 'How does active transport differ from diffusion?', a: 'It requires ATP energy and moves substances against a concentration gradient.' }
+          { q: 'Which traversal outputs BST elements in ascending sorted order?', a: 'In-order traversal (Left, Root, Right).' },
+          { q: 'What is the worst-case time complexity of searching an unbalanced BST?', a: 'O(n), when the tree degenerates into a linked list.' }
         ],
         mcqs: [
           {
-            q: 'Which molecule directly powers primary active transport pumps?',
-            options: ['ATP', 'NADH', 'Glucose', 'Pyruvate'],
+            q: 'What is the average search time complexity in a balanced Binary Search Tree?',
+            options: ['O(log n)', 'O(n²)', 'O(1)', 'O(n!)'],
             answer: 0
           }
         ]
@@ -847,558 +1162,488 @@
     ],
     marketplacePacks: [
       {
-        id: 'pack-1',
-        teacher: 'Prof. Ayesha Khan',
-        title: 'Organic Chemistry Functional Groups & Tests',
-        subject: 'Chemistry',
-        pricingType: 'FREE',
+        id: 'pack-ue-1',
+        teacher: 'Prof. Ayesha Siddiqui',
+        institute: 'University of Education (UE) — Jauharabad Campus',
+        title: 'BSCS / BSIT Operating Systems Mid & Final Solved Notes',
+        subject: 'Computer Science',
+        accessType: 'FREE',
         pricePkr: 0,
-        priceUsd: 0,
-        rating: '4.9 ★',
-        downloads: 148,
-        content: 'Aldehydes reduce Tollens reagent to silver mirror; ketones do not. Carboxylic acids effervesce with sodium bicarbonate.'
+        content: 'Process scheduling (FCFS, SJF, Round Robin), Deadlock prevention (Coffman conditions), Paging & Virtual Memory page replacement (FIFO, LRU).'
       },
       {
-        id: 'pack-2',
-        teacher: 'Dr. Bilal Mahmood',
-        title: 'Data Structures: Trees, Heaps & Graphs Crash Pack',
-        subject: 'Computer Science',
-        pricingType: 'PAID',
+        id: 'pack-uos-2',
+        teacher: 'Dr. Kamran Haider',
+        institute: 'Govt. Graduate College Jauharabad',
+        title: 'Organic Chemistry Reaction Mechanisms & Past Paper Key',
+        subject: 'Chemistry',
+        accessType: 'PAID',
         pricePkr: 250,
-        priceUsd: 2,
-        rating: '4.8 ★',
-        downloads: 92,
-        content: 'Binary Search Tree average lookup O(log n); Dijkstra finds shortest paths on non-negative weighted graphs.'
+        content: 'SN1 vs SN2 stereochemistry, Aldol condensation, Cannizzaro reaction, and aromatic electrophilic substitution directing groups.'
       }
     ],
-    purchasedPackIds: ['pack-1'],
+    unlockedPackIds: ['pack-ue-1'],
     playlists: [
       {
         id: 'pl-1',
-        name: 'Exam Sprint Playlist',
+        name: 'Jauharabad Midterms Prep',
         items: [
-          { refType: 'deck', refId: 'deck-bio-1', title: 'Cell Membrane & Osmosis', done: false },
-          { refType: 'pack', refId: 'pack-1', title: 'Organic Chemistry Functional Groups & Tests', done: false }
+          { type: 'deck', id: 'deck-1', title: 'Data Structures: Binary Search Trees', done: false },
+          { type: 'pack', id: 'pack-ue-1', title: 'BSCS / BSIT Operating Systems Mid & Final Solved Notes', done: false }
         ]
       }
     ],
     activePlaylistId: 'pl-1',
-    receipts: [],
-    gpaCourses: [
-      { name: 'Calculus II', credits: 3, gradePoints: 3.7 },
-      { name: 'Intro to CS', credits: 4, gradePoints: 4.0 }
-    ],
-    formulas: [
-      { name: 'Newton Second Law', expr: 'F = m · a' },
-      { name: 'Kinetic Energy', expr: 'KE = ½ · m · v²' },
-      { name: 'Quadratic Formula', expr: 'x = (-b ± √(b² - 4ac)) / 2a' },
-      { name: 'Molarity', expr: 'M = moles of solute / liters of solution' }
-    ],
-    monetization: {
-      sponsorTitle: 'StudyPilot Exam Prep Bundle',
-      sponsorCta: 'Get Past Papers & Mock Tests',
-      sponsorUrl: 'https://chmsafwan64.github.io/StudyPilot/',
-      adsenseClient: '',
-      showBanner: true
-    }
+    payments: [],
+    activityLog: [
+      'Completed quiz on Data Structures: Binary Search Trees (+15 XP)',
+      'Joined University of Education (UE) — Jauharabad Campus'
+    ]
   };
 
-  let state = loadState();
-  let currentGeneratedDeck = null;
-  let currentLabMode = 'flashcards';
-  let pendingCheckoutItem = null;
-  let adTimer = null;
+  let state = loadAppState();
+  let isOwnerSessionActive = false;
+  let brandTapCount = 0;
+  let currentLabTab = 'flashcards';
+  let selectedCheckoutOption = { kind: 'plan', planId: 'pro', title: 'Pro Scholar (Monthly)', pricePkr: 499, priceUsd: 5 };
+  let activeSinglePackOption = null;
 
-  function loadState() {
+  function loadAppState() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return structuredClone(DEFAULT_STATE);
+      const raw = localStorage.getItem(STATE_KEY);
+      if (!raw) return structuredClone(INITIAL_STATE);
       const parsed = JSON.parse(raw);
-      const merged = { ...structuredClone(DEFAULT_STATE), ...parsed };
+      const merged = { ...structuredClone(INITIAL_STATE), ...parsed };
       const today = new Date().toISOString().slice(0, 10);
-      if (merged.lastQuotaDate !== today) {
+      if (merged.lastDate !== today) {
         merged.dailyUsed = 0;
-        merged.lastQuotaDate = today;
+        merged.lastDate = today;
       }
       return merged;
     } catch {
-      return structuredClone(DEFAULT_STATE);
+      return structuredClone(INITIAL_STATE);
     }
   }
 
-  function saveState() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    updateShellUI();
+  function saveAppState() {
+    localStorage.setItem(STATE_KEY, JSON.stringify(state));
+    syncGlobalChrome();
   }
 
-  function showToast(msg) {
-    const el = document.getElementById('toast');
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(window._tTimer);
+    window._tTimer = setTimeout(() => t.classList.remove('show'), 2600);
   }
 
-  function awardXp(points) {
-    state.xp += points;
-    saveState();
+  function logActivity(text) {
+    state.activityLog.unshift(`${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} — ${text}`);
+    state.activityLog = state.activityLog.slice(0, 20);
   }
 
-  function consumeAiCredit() {
-    if (state.isPro) return true;
+  // Stealth Owner Trigger (5 taps on SP emblem, Alt+Shift+O, or ?owner=1)
+  function handleBrandTap() {
+    brandTapCount += 1;
+    clearTimeout(window._tapReset);
+    window._tapReset = setTimeout(() => { brandTapCount = 0; }, 1600);
+    if (brandTapCount >= 5) {
+      brandTapCount = 0;
+      openStealthOwnerModal();
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.altKey && e.shiftKey && e.key.toLowerCase() === 'o') {
+      openStealthOwnerModal();
+    }
+  });
+
+  function openStealthOwnerModal() {
+    if (isOwnerSessionActive) {
+      switchView('owner');
+      return;
+    }
+    document.getElementById('authOwnerEmail').value = '';
+    document.getElementById('authOwnerWa').value = '';
+    document.getElementById('authOwnerPin').value = '';
+    document.getElementById('stealthOwnerModal').classList.add('open');
+  }
+
+  function closeStealthOwnerModal() {
+    document.getElementById('stealthOwnerModal').classList.remove('open');
+  }
+
+  function normalizePhone(raw) {
+    const digits = String(raw || '').replace(/\D/g, '');
+    if (digits.startsWith('03') && digits.length === 11) return '92' + digits.slice(1);
+    return digits;
+  }
+
+  function verifyOwnerCredentials() {
+    const email = (document.getElementById('authOwnerEmail').value || '').trim().toLowerCase();
+    const wa = normalizePhone(document.getElementById('authOwnerWa').value);
+    const pin = (document.getElementById('authOwnerPin').value || '').trim();
+
+    if (
+      email === OWNER_IDENTITY.email.toLowerCase() &&
+      wa === OWNER_IDENTITY.whatsappDigits &&
+      pin === state.ownerPin
+    ) {
+      isOwnerSessionActive = true;
+      closeStealthOwnerModal();
+      document.getElementById('ownerNavBtn').style.display = 'flex';
+      switchView('owner');
+      toast('Owner Mode unlocked.');
+    } else {
+      toast('Invalid owner credentials.');
+    }
+  }
+
+  function lockAndHideOwnerConsole() {
+    isOwnerSessionActive = false;
+    document.getElementById('ownerNavBtn').style.display = 'none';
+    switchView('home');
+    toast('Owner Console locked & hidden.');
+  }
+
+  // View Switching
+  const VIEW_TITLES = {
+    home: 'Home Workspace',
+    lab: 'Study Lab',
+    hub: 'Notes & Playlists',
+    campus: 'Jauharabad Campus & CGPA',
+    parent: 'Parental Control & Performance',
+    owner: 'Owner Command Console'
+  };
+
+  function switchView(view) {
+    if (view === 'owner' && !isOwnerSessionActive) return;
+    document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(btn => btn.classList.toggle('active', btn.dataset.view === view));
+    document.getElementById('view-' + view).classList.add('active');
+    document.getElementById('topTitle').textContent = VIEW_TITLES[view] || 'StudyPilot AI';
+    document.getElementById('sidebar').classList.remove('open');
+
+    if (view === 'home') renderRecentDecks();
+    if (view === 'lab') initLabDropdown();
+    if (view === 'hub') { renderMarketplace(); renderPlaylists(); populateTeacherInstitutes(); }
+    if (view === 'campus') renderCampusAndCgpaView();
+    if (view === 'parent') renderParentView();
+    if (view === 'owner') renderOwnerConsole();
+  }
+
+  function syncGlobalChrome() {
+    const isPaidPlan = state.planTier !== 'FREE';
+    document.getElementById('sidebarPlanBadge').textContent = isPaidPlan ? `${state.planTier} PLAN` : 'FREE PLAN';
+    document.getElementById('sidebarXp').textContent = `${state.xp} XP`;
+    const rem = Math.max(0, state.dailyLimit - state.dailyUsed);
+    document.getElementById('sidebarQuota').textContent = isPaidPlan
+      ? 'Unlimited AI study generations'
+      : `${rem} / ${state.dailyLimit} free AI credits today`;
+
+    const inst = state.institutes.find(i => i.id === state.studentProfile.instituteId) || state.institutes[0];
+    document.getElementById('sidebarInstBadge').textContent = `${state.studentProfile.name} • ${inst.name.split('—')[0].trim()}`;
+    document.getElementById('topCampusChip').textContent = `🎓 ${inst.name.split('—')[0].trim()}`;
+
+    const strip = document.getElementById('sponsorStrip');
+    strip.classList.toggle('hidden', isPaidPlan);
+
+    const notice = (state.ownerConfig.globalNotice || '').trim();
+    const noticeEl = document.getElementById('announcementStrip');
+    if (notice) {
+      noticeEl.style.display = 'block';
+      noticeEl.textContent = notice;
+    } else {
+      noticeEl.style.display = 'none';
+    }
+  }
+
+  // Home Workspace Actions
+  function useAiCredit() {
+    if (state.planTier !== 'FREE') return true;
     if (state.dailyUsed >= state.dailyLimit) {
-      showToast('Daily free AI limit reached! Watch a sponsor ad or upgrade to Pro.');
-      openRewardedAdModal();
+      toast('Free daily limit reached. Choose a plan to continue.');
+      openPaymentPlansModal(null);
       return false;
     }
     state.dailyUsed += 1;
-    saveState();
+    saveAppState();
     return true;
   }
 
-  // Navigation
-  const VIEW_META = {
-    writer: ['AI Note Writer', 'Create structured notes, flashcards, and MCQs'],
-    checker: ['Notes Checker', 'Audit study notes for clarity, definitions, and gaps'],
-    lab: ['MCQ & Study Lab', 'Flashcards, quizzes, mind maps, podcast mode, essay grader & Cornell notes'],
-    tools: ['GPA & Formulas', 'Calculate semester GPA and search core formulas'],
-    marketplace: ['Notes Marketplace', 'Teachers upload/update free or paid notes; students buy & organize'],
-    playlists: ['Study Playlists', 'Build custom study playlists and track completion'],
-    billing: ['Pro & Checkout', 'Upgrade to Pro or manage verified payment receipts'],
-    revenue: ['Ads & Revenue', 'Configure sponsor banners, rewarded credits, and ad settings']
-  };
+  function createDeckFromHome() {
+    if (!useAiCredit()) return;
+    const raw = (document.getElementById('homePromptInput').value || '').trim();
+    const subject = document.getElementById('homeSubjectSelect').value;
+    if (!raw) return toast('Enter a topic or paste some notes first.');
 
-  function switchView(viewName) {
-    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
-    const target = document.getElementById('view-' + viewName);
-    if (target) target.classList.add('active');
-    const [title, sub] = VIEW_META[viewName] || ['StudyPilot AI', ''];
-    document.getElementById('viewHeading').textContent = title;
-    document.getElementById('viewSubheading').textContent = sub;
-    document.getElementById('sidebar').classList.remove('mobile-open');
-
-    if (viewName === 'lab') populateLabDeckSelect();
-    if (viewName === 'marketplace') renderMarketplace();
-    if (viewName === 'playlists') renderPlaylistsView();
-    if (viewName === 'billing') renderReceipts();
-    if (viewName === 'tools') { renderGpaRows(); renderFormulas(); }
-    if (viewName === 'revenue') hydrateMonetizationInputs();
-  }
-
-  function toggleSidebarCollapse() {
-    document.getElementById('sidebar').classList.toggle('collapsed');
-  }
-
-  function toggleMobileSidebar() {
-    document.getElementById('sidebar').classList.toggle('mobile-open');
-  }
-
-  function updateShellUI() {
-    const badge = document.getElementById('planBadge');
-    if (state.isPro) {
-      badge.textContent = 'PRO SCHOLAR';
-      badge.className = 'badge badge-pro';
-      document.getElementById('quotaText').textContent = 'Unlimited AI Credits Active';
-    } else {
-      badge.textContent = 'FREE TIER';
-      badge.className = 'badge badge-free';
-      const rem = Math.max(0, state.dailyLimit - state.dailyUsed);
-      document.getElementById('quotaText').textContent = `AI Credits left today: ${rem} / ${state.dailyLimit}`;
-    }
-    document.getElementById('xpDisplay').textContent = `${state.xp} XP`;
-    document.getElementById('savedDeckCount').textContent = `${state.decks.length} Saved Decks`;
-
-    const banner = document.getElementById('sponsorBanner');
-    if (state.isPro || !state.monetization.showBanner) {
-      banner.classList.add('hidden');
-    } else {
-      banner.classList.remove('hidden');
-      document.getElementById('bannerTitleText').textContent = state.monetization.sponsorTitle;
-      document.getElementById('bannerCtaText').textContent = state.monetization.sponsorCta;
-    }
-  }
-
-  // AI Note Writer
-  function generateStudyDeck() {
-    if (!consumeAiCredit()) return;
-    const subject = document.getElementById('writerSubject').value;
-    const topic = (document.getElementById('writerTopic').value || '').trim() || `${subject} Core Topic`;
-    const source = (document.getElementById('writerSource').value || '').trim();
-
-    const rawSentences = source
-      ? source.split(/[.!?\n]+/).map(s => s.trim()).filter(s => s.length > 12).slice(0, 4)
-      : [];
-
-    const summary = rawSentences.length
-      ? rawSentences
+    const lines = raw.split(/[.!?\n]+/).map(s => s.trim()).filter(s => s.length > 10);
+    const title = raw.length <= 65 ? raw : raw.slice(0, 58) + '...';
+    const summary = lines.length >= 2
+      ? lines.slice(0, 4)
       : [
-          `${topic} centers on core principles, mechanisms, and real-world applications within ${subject}.`,
-          `Compare key definitions, exceptions, and cause-and-effect relationships for exam readiness.`,
-          `Practice active recall with flashcards and timed MCQs before moving to advanced problems.`
+          `${title} covers fundamental definitions, core theorems, and exam-tested mechanisms in ${subject}.`,
+          `Focus on comparing key concepts and practicing past-paper numerical or structured questions.`,
+          `Review flashcards regularly using active recall to retain formulas and terminology.`
         ];
 
     const deck = {
       id: 'deck-' + Date.now(),
-      title: topic,
+      title,
       subject,
       summary,
       flashcards: [
-        { q: `Define the main focus of ${topic}.`, a: summary[0] },
-        { q: `What is a critical exam takeaway in ${topic}?`, a: summary[1] || summary[0] }
+        { q: `Explain the core concept of: ${title}`, a: summary[0] },
+        { q: `What is an important exam takeaway for ${title}?`, a: summary[1] || summary[0] }
       ],
       mcqs: [
         {
-          q: `Which approach best reinforces mastery of ${topic}?`,
-          options: [
-            'Active recall & spaced repetition',
-            'Passive re-reading once',
-            'Skipping practice questions',
-            'Memorizing without understanding'
-          ],
+          q: `Which study strategy is most effective for mastering "${title}"?`,
+          options: ['Active recall & spaced practice', 'Single passive read-through', 'Skipping practice questions', 'Cramming without notes'],
           answer: 0
         }
       ]
     };
 
-    currentGeneratedDeck = deck;
     state.decks.unshift(deck);
-    awardXp(25);
-    saveState();
+    state.xp += 25;
+    logActivity(`Generated study deck "${deck.title}" (+25 XP)`);
+    saveAppState();
+    renderRecentDecks();
 
-    document.getElementById('writerOutput').style.display = 'block';
-    document.getElementById('outTitle').textContent = deck.title;
-    document.getElementById('outMeta').textContent = `${deck.subject} • ${deck.flashcards.length} Flashcards • ${deck.mcqs.length} MCQ`;
-    document.getElementById('outSummary').innerHTML =
-      `<ul style="padding-left:18px;display:grid;gap:6px;">${deck.summary.map(pt => `<li>${escapeHtml(pt)}</li>`).join('')}</ul>`;
-
-    document.getElementById('outCardsAndMcq').innerHTML = `
-      <div class="stat-box">
-        <div style="font-weight:700;margin-bottom:6px;">Sample Flashcard</div>
-        <div><strong>Q:</strong> ${escapeHtml(deck.flashcards[0].q)}</div>
-        <div style="color:var(--muted);margin-top:4px;"><strong>A:</strong> ${escapeHtml(deck.flashcards[0].a)}</div>
+    const box = document.getElementById('homeResultCard');
+    box.style.display = 'block';
+    box.innerHTML = `
+      <div class="card-head">
+        <div>
+          <span class="badge badge-green">Ready • +25 XP</span>
+          <div class="card-title" style="margin-top:4px;">${esc(deck.title)}</div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="switchView('lab')">Practice in Study Lab →</button>
       </div>
-      <div class="stat-box">
-        <div style="font-weight:700;margin-bottom:6px;">Sample MCQ</div>
-        <div>${escapeHtml(deck.mcqs[0].q)}</div>
-        <div style="color:var(--success);font-weight:600;margin-top:4px;">Answer: ${escapeHtml(deck.mcqs[0].options[deck.mcqs[0].answer])}</div>
-      </div>
-    `;
-    showToast('Study deck generated (+25 XP)');
-  }
-
-  function addCurrentDeckToPlaylist() {
-    const deck = currentGeneratedDeck || state.decks[0];
-    if (!deck) return showToast('Generate a deck first.');
-    const pl = getActivePlaylist();
-    if (!pl) return showToast('Create a playlist first.');
-    pl.items.push({ refType: 'deck', refId: deck.id, title: deck.title, done: false });
-    saveState();
-    showToast(`Added "${deck.title}" to ${pl.name}`);
-  }
-
-  // Notes Checker
-  function auditNotes() {
-    if (!consumeAiCredit()) return;
-    const text = (document.getElementById('checkerInput').value || '').trim();
-    if (!text) return showToast('Paste some notes first.');
-    const words = text.split(/\s+/).filter(Boolean).length;
-    const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0).length || 1;
-    const avgLen = (words / sentences).toFixed(1);
-    const score = Math.min(98, Math.max(55, 65 + Math.min(25, Math.floor(words / 15))));
-
-    const res = document.getElementById('checkerResult');
-    res.style.display = 'block';
-    res.innerHTML = `
-      <div class="card-title" style="margin-bottom:8px;">Audit Report — Clarity Score: ${score}/100</div>
-      <p style="font-size:14px;color:var(--muted);margin-bottom:10px;">
-        Word count: <strong>${words}</strong> • Avg words/sentence: <strong>${avgLen}</strong>
-      </p>
       <ul style="padding-left:18px;font-size:14px;display:grid;gap:6px;">
-        <li>${avgLen > 24 ? 'Break long sentences into shorter bullet points for faster exam scanning.' : 'Sentence length is concise and easy to scan.'}</li>
-        <li>Add explicit cause-and-effect labels or definitions for any technical acronyms.</li>
-        <li>Convert key headings into self-test questions in the Study Lab.</li>
+        ${deck.summary.map(s => `<li>${esc(s)}</li>`).join('')}
       </ul>
     `;
-    awardXp(15);
-    showToast('Notes audited (+15 XP)');
+    document.getElementById('homePromptInput').value = '';
+    toast('Study deck created!');
   }
 
-  function cleanNotesFormatting() {
-    const el = document.getElementById('checkerInput');
-    const lines = el.value.split(/\n+/).map(l => l.trim()).filter(Boolean);
-    el.value = lines.map(l => l.startsWith('• ') || l.startsWith('- ') ? l : '• ' + l).join('\n');
-    showToast('Formatted into clean bullet points');
+  function quickAuditFromHome() {
+    if (!useAiCredit()) return;
+    const raw = (document.getElementById('homePromptInput').value || '').trim();
+    if (!raw) return toast('Paste your notes into the box above to audit them.');
+    const words = raw.split(/\s+/).filter(Boolean).length;
+    const score = Math.min(97, Math.max(58, 62 + Math.floor(words / 12)));
+    state.xp += 15;
+    logActivity(`Audited notes (${words} words, score ${score}/100)`);
+    saveAppState();
+
+    const box = document.getElementById('homeResultCard');
+    box.style.display = 'block';
+    box.innerHTML = `
+      <div class="card-head">
+        <div class="card-title">Notes Clarity Audit: ${score} / 100</div>
+        <span class="badge badge-blue">${words} words</span>
+      </div>
+      <p style="font-size:14px;color:var(--muted);">
+        Your notes cover the main topic clearly. Tip: highlight definitions in bold and convert each subheading into a self-test MCQ in the Study Lab.
+      </p>
+    `;
+  }
+
+  function renderRecentDecks() {
+    document.getElementById('deckCountBadge').textContent = `${state.decks.length} Decks`;
+    document.getElementById('recentDecksGrid').innerHTML = state.decks.slice(0, 4).map(d => `
+      <div class="tile" style="background:#fff;">
+        <span class="badge badge-blue">${esc(d.subject)}</span>
+        <div style="font-weight:700;margin:6px 0 4px;">${esc(d.title)}</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">${d.summary.length} key points • ${d.flashcards.length} flashcards</div>
+        <button class="btn btn-secondary btn-sm" onclick="openDeckInLab('${d.id}')">Open in Lab</button>
+      </div>
+    `).join('');
+  }
+
+  function openDeckInLab(deckId) {
+    switchView('lab');
+    document.getElementById('labDeckDropdown').value = deckId;
+    renderLabView();
   }
 
   // Study Lab
-  function populateLabDeckSelect() {
-    const sel = document.getElementById('labDeckSelect');
-    sel.innerHTML = state.decks.map(d => `<option value="${d.id}">${escapeHtml(d.title)} (${escapeHtml(d.subject)})</option>`).join('');
-    renderLabMode();
+  function initLabDropdown() {
+    const sel = document.getElementById('labDeckDropdown');
+    sel.innerHTML = state.decks.map(d => `<option value="${d.id}">${esc(d.title)}</option>`).join('');
+    renderLabView();
   }
 
-  function setLabMode(mode) {
-    currentLabMode = mode;
-    document.querySelectorAll('.pill[data-mode]').forEach(p => p.classList.toggle('active', p.dataset.mode === mode));
-    renderLabMode();
+  function setLabTab(tab) {
+    currentLabTab = tab;
+    document.querySelectorAll('.sub-tab[data-lab]').forEach(b => b.classList.toggle('active', b.dataset.lab === tab));
+    renderLabView();
   }
 
-  function renderLabMode() {
-    const deckId = document.getElementById('labDeckSelect').value || (state.decks[0] && state.decks[0].id);
-    const deck = state.decks.find(d => d.id === deckId) || state.decks[0];
-    const stage = document.getElementById('labStage');
-    if (!deck) {
-      stage.innerHTML = '<p style="color:var(--muted);">No decks available yet.</p>';
-      return;
-    }
+  function renderLabView() {
+    const id = document.getElementById('labDeckDropdown').value || state.decks[0]?.id;
+    const deck = state.decks.find(d => d.id === id) || state.decks[0];
+    const area = document.getElementById('labContentArea');
+    if (!deck) return;
 
-    if (currentLabMode === 'flashcards') {
-      const fc = deck.flashcards[0] || { q: deck.title, a: deck.summary[0] || '' };
-      stage.innerHTML = `
-        <div class="flashcard" onclick="this.querySelector('.ans').style.display = this.querySelector('.ans').style.display === 'none' ? 'block' : 'none'">
-          <div style="font-size:11px;font-weight:700;color:var(--primary);margin-bottom:6px;">TAP CARD TO FLIP QUESTION / ANSWER</div>
-          <div style="font-size:17px;font-weight:700;">${escapeHtml(fc.q)}</div>
-          <div class="ans" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid #bfdbfe;color:#1e3a8a;">
-            ${escapeHtml(fc.a)}
-          </div>
+    if (currentLabTab === 'flashcards') {
+      const card = deck.flashcards[0] || { q: deck.title, a: deck.summary[0] };
+      area.innerHTML = `
+        <div class="tile" style="background:var(--primary-soft);border-color:#bfdbfe;cursor:pointer;padding:24px;" onclick="const a=this.querySelector('.a');a.style.display=a.style.display==='none'?'block':'none'">
+          <div style="font-size:11px;font-weight:700;color:var(--primary);margin-bottom:6px;">CLICK TO FLIP CARD</div>
+          <div style="font-size:17px;font-weight:700;">${esc(card.q)}</div>
+          <div class="a" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid #bfdbfe;color:#1e3a8a;">${esc(card.a)}</div>
         </div>
       `;
-    } else if (currentLabMode === 'mcq') {
-      const mcq = deck.mcqs[0];
-      stage.innerHTML = `
-        <div style="font-weight:700;margin-bottom:10px;">${escapeHtml(mcq.q)}</div>
+    } else if (currentLabTab === 'mcq') {
+      const m = deck.mcqs[0];
+      area.innerHTML = `
+        <div style="font-weight:700;margin-bottom:10px;">${esc(m.q)}</div>
         <div style="display:grid;gap:8px;">
-          ${mcq.options.map((opt, idx) => `
-            <button class="btn btn-secondary" style="justify-content:flex-start;" onclick="answerMcq(${idx}, ${mcq.answer})">
-              ${String.fromCharCode(65 + idx)}. ${escapeHtml(opt)}
+          ${m.options.map((opt, idx) => `
+            <button class="btn btn-secondary" style="justify-content:flex-start;" onclick="submitLabMcq(${idx}, ${m.answer})">
+              ${String.fromCharCode(65 + idx)}. ${esc(opt)}
             </button>
           `).join('')}
         </div>
-        <div id="mcqFeedback" style="margin-top:10px;font-weight:600;"></div>
+        <div id="labMcqMsg" style="margin-top:10px;font-weight:600;"></div>
       `;
-    } else if (currentLabMode === 'mindmap') {
-      stage.innerHTML = `
-        <div class="stat-box" style="text-align:center;margin-bottom:12px;">
-          <span class="badge badge-pro">${escapeHtml(deck.subject)}</span>
-          <div style="font-size:18px;font-weight:800;margin-top:6px;">${escapeHtml(deck.title)}</div>
+    } else if (currentLabTab === 'mindmap') {
+      area.innerHTML = `
+        <div class="tile" style="text-align:center;margin-bottom:12px;">
+          <span class="badge badge-blue">${esc(deck.subject)}</span>
+          <div style="font-size:17px;font-weight:800;margin-top:4px;">${esc(deck.title)}</div>
         </div>
         <div class="grid-3">
           ${deck.summary.map((pt, i) => `
-            <div class="stat-box">
-              <div style="font-size:11px;font-weight:700;color:var(--primary);">BRANCH ${i + 1}</div>
-              <div style="font-size:13px;margin-top:4px;">${escapeHtml(pt)}</div>
+            <div class="tile">
+              <div style="font-size:11px;font-weight:700;color:var(--primary);">NODE ${i + 1}</div>
+              <div style="font-size:13px;margin-top:4px;">${esc(pt)}</div>
             </div>
           `).join('')}
         </div>
       `;
-    } else if (currentLabMode === 'podcast') {
-      const script = `Host: Welcome back to StudyPilot Podcast. Today we're breaking down ${deck.title}. ${deck.summary.join(' ')}`;
-      stage.innerHTML = `
-        <div class="stat-box" style="margin-bottom:12px;">
-          <div style="font-weight:700;margin-bottom:6px;">🎙️ Study Audio Script</div>
-          <p style="font-size:14px;">${escapeHtml(script)}</p>
-        </div>
+    } else if (currentLabTab === 'podcast') {
+      const script = `StudyPilot Audio Overview for ${deck.title}. ${deck.summary.join(' ')}`;
+      area.innerHTML = `
+        <div class="tile" style="margin-bottom:12px;font-size:14px;">${esc(script)}</div>
         <div style="display:flex;gap:8px;">
-          <button class="btn btn-primary" onclick="speakText(${JSON.stringify(script)})">▶ Play Voice</button>
+          <button class="btn btn-primary" onclick="playSpeech(${JSON.stringify(script)})">▶ Listen Now</button>
           <button class="btn btn-secondary" onclick="window.speechSynthesis && window.speechSynthesis.cancel()">⏹ Stop</button>
         </div>
       `;
-    } else if (currentLabMode === 'essay') {
-      stage.innerHTML = `
-        <label>Your Short Essay / Exam Answer</label>
-        <textarea id="essayDraft" placeholder="Write your response on ${escapeHtml(deck.title)}..."></textarea>
-        <button class="btn btn-primary" style="margin-top:10px;" onclick="gradeEssay()">Grade Essay Draft</button>
-        <div id="essayScoreOut" style="margin-top:10px;font-weight:700;"></div>
-      `;
-    } else if (currentLabMode === 'cornell') {
-      stage.innerHTML = `
+    } else if (currentLabTab === 'cornell') {
+      area.innerHTML = `
         <div class="grid-2" style="margin-bottom:10px;">
-          <div class="stat-box">
-            <div style="font-weight:700;margin-bottom:6px;">Cues & Questions</div>
-            <ul style="padding-left:16px;font-size:13px;">
-              ${deck.flashcards.map(f => `<li>${escapeHtml(f.q)}</li>`).join('')}
-            </ul>
-          </div>
-          <div class="stat-box">
-            <div style="font-weight:700;margin-bottom:6px;">Structured Notes</div>
-            <ul style="padding-left:16px;font-size:13px;">
-              ${deck.summary.map(s => `<li>${escapeHtml(s)}</li>`).join('')}
-            </ul>
-          </div>
+          <div class="tile"><strong>Cue Questions</strong><ul style="padding-left:16px;margin-top:6px;font-size:13px;">${deck.flashcards.map(f => `<li>${esc(f.q)}</li>`).join('')}</ul></div>
+          <div class="tile"><strong>Key Notes</strong><ul style="padding-left:16px;margin-top:6px;font-size:13px;">${deck.summary.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>
         </div>
-        <div class="stat-box">
-          <div style="font-weight:700;margin-bottom:4px;">Bottom Summary</div>
-          <div style="font-size:13px;">${escapeHtml(deck.summary[0] || '')}</div>
-        </div>
+        <div class="tile"><strong>Summary:</strong> ${esc(deck.summary[0] || '')}</div>
       `;
     }
   }
 
-  function answerMcq(chosen, correct) {
-    const fb = document.getElementById('mcqFeedback');
-    if (chosen === correct) {
-      fb.style.color = 'var(--success)';
-      fb.textContent = 'Correct! +15 XP earned.';
-      awardXp(15);
+  function submitLabMcq(picked, correct) {
+    state.quizTotal += 1;
+    const msg = document.getElementById('labMcqMsg');
+    if (picked === correct) {
+      state.quizCorrect += 1;
+      state.xp += 15;
+      msg.style.color = 'var(--success)';
+      msg.textContent = 'Correct! +15 XP';
+      logActivity('Answered MCQ correctly (+15 XP)');
     } else {
-      fb.style.color = 'var(--danger)';
-      fb.textContent = `Not quite — correct option is ${String.fromCharCode(65 + correct)}.`;
+      msg.style.color = 'var(--danger)';
+      msg.textContent = `Incorrect — right answer is ${String.fromCharCode(65 + correct)}.`;
+      logActivity('Practiced MCQ quiz in Study Lab');
     }
+    saveAppState();
   }
 
-  function gradeEssay() {
-    const txt = (document.getElementById('essayDraft').value || '').trim();
-    const words = txt.split(/\s+/).filter(Boolean).length;
-    const score = Math.min(96, Math.max(50, 52 + Math.min(40, Math.floor(words * 0.8))));
-    document.getElementById('essayScoreOut').textContent =
-      `Rubric Score: ${score}/100 (${words} words) — Strong structure; add concrete examples and counterpoints for full marks.`;
-    awardXp(20);
-  }
-
-  function speakText(text) {
-    if (!('speechSynthesis' in window)) return showToast('Text-to-speech not supported in this browser.');
+  function playSpeech(txt) {
+    if (!('speechSynthesis' in window)) return toast('Speech synthesis unavailable.');
     window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    window.speechSynthesis.speak(utter);
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance(txt));
   }
 
-  // GPA & Formulas
-  function renderGpaRows() {
-    const container = document.getElementById('gpaRows');
-    container.innerHTML = state.gpaCourses.map((c, idx) => `
-      <div class="grid-3" style="margin-bottom:8px;">
-        <input type="text" value="${escapeHtml(c.name)}" onchange="state.gpaCourses[${idx}].name=this.value;saveState()" placeholder="Course" />
-        <input type="number" step="0.5" min="0.5" max="10" value="${c.credits}" onchange="state.gpaCourses[${idx}].credits=parseFloat(this.value)||0;saveState()" placeholder="Credits" />
-        <input type="number" step="0.1" min="0" max="4" value="${c.gradePoints}" onchange="state.gpaCourses[${idx}].gradePoints=parseFloat(this.value)||0;saveState()" placeholder="GPA (0-4)" />
-      </div>
-    `).join('');
+  // Marketplace & Playlists
+  function setHubTab(tab) {
+    document.querySelectorAll('.sub-tab[data-hub]').forEach(b => b.classList.toggle('active', b.dataset.hub === tab));
+    document.getElementById('hub-market').style.display = tab === 'market' ? 'block' : 'none';
+    document.getElementById('hub-playlists').style.display = tab === 'playlists' ? 'block' : 'none';
+    document.getElementById('hub-upload').style.display = tab === 'upload' ? 'block' : 'none';
   }
 
-  function addGpaRow() {
-    state.gpaCourses.push({ name: 'New Course', credits: 3, gradePoints: 3.5 });
-    saveState();
-    renderGpaRows();
-  }
-
-  function calculateGpa() {
-    let totalPts = 0, totalCr = 0;
-    state.gpaCourses.forEach(c => {
-      totalPts += (c.credits || 0) * (c.gradePoints || 0);
-      totalCr += (c.credits || 0);
-    });
-    const gpa = totalCr ? (totalPts / totalCr).toFixed(2) : '0.00';
-    document.getElementById('gpaResult').textContent = `Semester GPA: ${gpa} / 4.00 (${totalCr} credits)`;
-  }
-
-  function renderFormulas() {
-    const q = (document.getElementById('formulaSearch').value || '').toLowerCase();
-    const filtered = state.formulas.filter(f => f.name.toLowerCase().includes(q) || f.expr.toLowerCase().includes(q));
-    document.getElementById('formulaList').innerHTML = filtered.map(f => `
-      <div class="stat-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <div>
-          <div style="font-weight:700;font-size:13px;">${escapeHtml(f.name)}</div>
-          <code style="font-size:13px;color:var(--primary);">${escapeHtml(f.expr)}</code>
-        </div>
-        <button class="btn btn-secondary btn-sm" onclick="copyText(${JSON.stringify(f.expr)})">Copy</button>
-      </div>
-    `).join('');
-  }
-
-  function addCustomFormula() {
-    const name = (document.getElementById('newFormulaName').value || '').trim();
-    const expr = (document.getElementById('newFormulaExpr').value || '').trim();
-    if (!name || !expr) return showToast('Enter formula name and expression.');
-    state.formulas.unshift({ name, expr });
-    document.getElementById('newFormulaName').value = '';
-    document.getElementById('newFormulaExpr').value = '';
-    saveState();
-    renderFormulas();
-    showToast('Formula saved');
-  }
-
-  // Teacher Notes Marketplace
   function renderMarketplace() {
-    const q = (document.getElementById('mktSearch').value || '').toLowerCase();
-    const subj = document.getElementById('mktSubjectFilter').value;
-    const priceFilter = document.getElementById('mktPriceFilter').value;
+    const q = (document.getElementById('marketSearchInput').value || '').toLowerCase();
+    const filter = document.getElementById('marketFilterSelect').value;
 
-    const packs = state.marketplacePacks.filter(p => {
-      const matchQ = p.title.toLowerCase().includes(q) || p.teacher.toLowerCase().includes(q) || p.content.toLowerCase().includes(q);
-      const matchS = subj === 'ALL' || p.subject === subj;
-      const matchP = priceFilter === 'ALL' || p.pricingType === priceFilter;
-      return matchQ && matchS && matchP;
+    const filtered = state.marketplacePacks.filter(p => {
+      const okQ = p.title.toLowerCase().includes(q) || p.teacher.toLowerCase().includes(q) || p.subject.toLowerCase().includes(q);
+      const okF = filter === 'ALL' || p.accessType === filter;
+      return okQ && okF;
     });
 
-    // Creator revenue stats (80% teacher, 20% platform)
-    const grossPkr = state.receipts
-      .filter(r => r.itemType === 'pack')
-      .reduce((sum, r) => sum + (r.amountPkr || 0), 0);
-    const teacherNet = Math.round(grossPkr * 0.8);
-    const platformFee = grossPkr - teacherNet;
-
-    document.getElementById('mktTotalPacks').textContent = state.marketplacePacks.length;
-    document.getElementById('mktPurchasedCount').textContent = state.purchasedPackIds.length;
-    document.getElementById('mktTeacherNet').textContent = `PKR ${teacherNet}`;
-    document.getElementById('mktPlatformFee').textContent = `PKR ${platformFee}`;
-
-    document.getElementById('marketplaceGrid').innerHTML = packs.map(p => {
-      const unlocked = p.pricingType === 'FREE' || state.purchasedPackIds.includes(p.id);
-      const priceLabel = p.pricingType === 'FREE' ? 'FREE' : `PKR ${p.pricePkr} / $${p.priceUsd}`;
+    document.getElementById('marketPacksList').innerHTML = filtered.map(p => {
+      const unlocked = p.accessType === 'FREE' || state.unlockedPackIds.includes(p.id) || state.planTier === 'SEMESTER';
       return `
-        <div class="stat-box" style="background:#fff;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
-            <span class="badge badge-free">${escapeHtml(p.subject)}</span>
-            <span class="badge ${p.pricingType === 'FREE' ? 'badge-ok' : 'badge-paid'}">${priceLabel}</span>
+        <div class="tile" style="background:#fff;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span class="badge badge-blue">${esc(p.subject)}</span>
+            <span class="badge ${p.accessType === 'FREE' ? 'badge-green' : 'badge-amber'}">
+              ${p.accessType === 'FREE' ? 'FREE' : `PKR ${p.pricePkr}`}
+            </span>
           </div>
-          <div style="font-weight:700;font-size:15px;">${escapeHtml(p.title)}</div>
-          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">By ${escapeHtml(p.teacher)} • ${p.rating} • ${p.downloads} enrolled</div>
-          <p style="font-size:13px;color:var(--text);margin-bottom:12px;">
-            ${unlocked ? escapeHtml(p.content) : escapeHtml(p.content.slice(0, 75)) + '...'}
+          <div style="font-weight:700;font-size:15px;">${esc(p.title)}</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">${esc(p.teacher)} • ${esc(p.institute)}</div>
+          <p style="font-size:13px;margin-bottom:12px;">
+            ${unlocked ? esc(p.content) : esc(p.content.slice(0, 72)) + '...'}
           </p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             ${unlocked
-              ? `<button class="btn btn-secondary btn-sm" onclick="addPackToPlaylist('${p.id}')">+ Add to Playlist</button>
-                 <button class="btn btn-primary btn-sm" onclick="importPackToDeck('${p.id}')">Convert to Deck</button>`
-              : `<button class="btn btn-primary btn-sm" onclick="buyMarketplacePack('${p.id}')">Buy Pack (${priceLabel})</button>`
+              ? `<button class="btn btn-secondary btn-sm" onclick="quickAddPackToPlaylist('${p.id}')">+ Playlist</button>
+                 <button class="btn btn-primary btn-sm" onclick="studyPackInLab('${p.id}')">Study Now</button>`
+              : `<button class="btn btn-primary btn-sm" onclick="triggerPaidPackCheckout('${p.id}')">Unlock Notes • PKR ${p.pricePkr}</button>`
             }
-            <button class="btn btn-secondary btn-sm" onclick="loadPackIntoEditor('${p.id}')">✏️ Update</button>
+            <button class="btn btn-secondary btn-sm" onclick="editTeacherPack('${p.id}')">✏️ Edit</button>
           </div>
         </div>
       `;
     }).join('') || '<p style="color:var(--muted);">No matching study packs found.</p>';
   }
 
-  function buyMarketplacePack(packId) {
-    const pack = state.marketplacePacks.find(p => p.id === packId);
-    if (!pack) return;
-    if (pack.pricingType === 'FREE') {
-      if (!state.purchasedPackIds.includes(pack.id)) state.purchasedPackIds.push(pack.id);
-      pack.downloads += 1;
-      saveState();
-      renderMarketplace();
-      showToast('Free study pack unlocked!');
+  function triggerPaidPackCheckout(packId) {
+    if (state.parentControls.requirePurchaseApproval) {
+      toast('Parental Control active: Parent approval required for paid purchases.');
+      switchView('parent');
       return;
     }
-    openCheckoutModal({
-      type: 'pack',
+    const pack = state.marketplacePacks.find(p => p.id === packId);
+    if (!pack) return;
+    openPaymentPlansModal({
+      kind: 'pack',
       packId: pack.id,
-      title: `Notes Pack: ${pack.title}`,
-      amountPkr: pack.pricePkr,
-      amountUsd: pack.priceUsd
+      title: `Single Pack: ${pack.title}`,
+      pricePkr: pack.pricePkr,
+      priceUsd: Math.max(1, Math.round(pack.pricePkr / 100))
     });
   }
 
-  function addPackToPlaylist(packId) {
+  function quickAddPackToPlaylist(packId) {
     const pack = state.marketplacePacks.find(p => p.id === packId);
-    const pl = getActivePlaylist();
-    if (!pack || !pl) return showToast('Select or create a playlist first.');
-    pl.items.push({ refType: 'pack', refId: pack.id, title: pack.title, done: false });
-    saveState();
-    showToast(`Added "${pack.title}" to ${pl.name}`);
+    const pl = state.playlists.find(x => x.id === state.activePlaylistId) || state.playlists[0];
+    if (!pack || !pl) return;
+    pl.items.push({ type: 'pack', id: pack.id, title: pack.title, done: false });
+    saveAppState();
+    toast(`Added to "${pl.name}"`);
   }
 
-  function importPackToDeck(packId) {
+  function studyPackInLab(packId) {
     const pack = state.marketplacePacks.find(p => p.id === packId);
     if (!pack) return;
     const deck = {
@@ -1406,494 +1651,532 @@
       title: pack.title,
       subject: pack.subject,
       summary: pack.content.split(/[.!?\n]+/).map(s => s.trim()).filter(Boolean),
-      flashcards: [{ q: `Key takeaway from ${pack.title}?`, a: pack.content.slice(0, 140) }],
-      mcqs: [{ q: `Which subject does "${pack.title}" belong to?`, options: [pack.subject, 'Geography', 'Music', 'Drama'], answer: 0 }]
+      flashcards: [{ q: `Key concept in ${pack.title}?`, a: pack.content.slice(0, 140) }],
+      mcqs: [{ q: `Subject of "${pack.title}"?`, options: [pack.subject, 'Fine Arts', 'Botany', 'Geography'], answer: 0 }]
     };
     state.decks.unshift(deck);
-    saveState();
-    switchView('lab');
-    showToast('Converted study pack into interactive Study Lab deck');
+    saveAppState();
+    openDeckInLab(deck.id);
   }
 
-  function togglePriceInputs() {
-    const isPaid = document.getElementById('packPricingType').value === 'PAID';
-    document.getElementById('packPricePkr').disabled = !isPaid;
-    document.getElementById('packPriceUsd').disabled = !isPaid;
-    if (!isPaid) {
-      document.getElementById('packPricePkr').value = 0;
-      document.getElementById('packPriceUsd').value = 0;
-    } else if (Number(document.getElementById('packPricePkr').value) === 0) {
-      document.getElementById('packPricePkr').value = 299;
-      document.getElementById('packPriceUsd').value = 3;
-    }
+  function populateTeacherInstitutes() {
+    document.getElementById('tInstituteSelect').innerHTML = state.institutes
+      .map(i => `<option value="${esc(i.name)}">${esc(i.name)}</option>`)
+      .join('');
   }
 
-  function loadPackFile(event) {
-    const file = event.target.files && event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = e => {
-      document.getElementById('packContent').value = String(e.target.result || '');
-      showToast(`Loaded ${file.name}`);
-    };
-    reader.readAsText(file);
+  function toggleTeacherPriceField() {
+    const paid = document.getElementById('tAccessType').value === 'PAID';
+    const inp = document.getElementById('tPricePkr');
+    inp.disabled = !paid;
+    if (!paid) inp.value = 0;
+    else if (Number(inp.value) === 0) inp.value = 250;
   }
 
-  function loadPackIntoEditor(packId) {
-    const pack = state.marketplacePacks.find(p => p.id === packId);
-    if (!pack) return;
-    document.getElementById('editPackId').value = pack.id;
-    document.getElementById('teacherFormTitle').textContent = `Update Study Pack — ${pack.title}`;
-    document.getElementById('packTeacher').value = pack.teacher;
-    document.getElementById('packTitle').value = pack.title;
-    document.getElementById('packSubject').value = pack.subject;
-    document.getElementById('packPricingType').value = pack.pricingType;
-    document.getElementById('packPricePkr').value = pack.pricePkr;
-    document.getElementById('packPriceUsd').value = pack.priceUsd;
-    document.getElementById('packContent').value = pack.content;
-    togglePriceInputs();
-    scrollToTeacherForm();
+  function editTeacherPack(packId) {
+    const p = state.marketplacePacks.find(x => x.id === packId);
+    if (!p) return;
+    setHubTab('upload');
+    document.getElementById('editingPackId').value = p.id;
+    document.getElementById('teacherEditorHeading').textContent = `Update Notes: ${p.title}`;
+    document.getElementById('tName').value = p.teacher;
+    document.getElementById('tTitle').value = p.title;
+    document.getElementById('tSubject').value = p.subject;
+    document.getElementById('tAccessType').value = p.accessType;
+    document.getElementById('tPricePkr').value = p.pricePkr;
+    document.getElementById('tContent').value = p.content;
+    toggleTeacherPriceField();
   }
 
-  function resetTeacherForm() {
-    document.getElementById('editPackId').value = '';
-    document.getElementById('teacherFormTitle').textContent = 'Teacher Upload Studio';
-    document.getElementById('packTeacher').value = '';
-    document.getElementById('packTitle').value = '';
-    document.getElementById('packPricingType').value = 'FREE';
-    document.getElementById('packPricePkr').value = 0;
-    document.getElementById('packPriceUsd').value = 0;
-    document.getElementById('packContent').value = '';
-    togglePriceInputs();
+  function clearTeacherEditor() {
+    document.getElementById('editingPackId').value = '';
+    document.getElementById('teacherEditorHeading').textContent = 'Publish or Update Teacher Notes';
+    document.getElementById('tName').value = '';
+    document.getElementById('tTitle').value = '';
+    document.getElementById('tSubject').value = '';
+    document.getElementById('tAccessType').value = 'FREE';
+    document.getElementById('tPricePkr').value = 0;
+    document.getElementById('tContent').value = '';
+    toggleTeacherPriceField();
   }
 
-  function scrollToTeacherForm() {
-    document.getElementById('teacherUploadCard').scrollIntoView({ behavior: 'smooth' });
-  }
+  function publishOrUpdatePack() {
+    const editId = document.getElementById('editingPackId').value;
+    const teacher = (document.getElementById('tName').value || '').trim() || 'Verified Educator';
+    const title = (document.getElementById('tTitle').value || '').trim();
+    const institute = document.getElementById('tInstituteSelect').value;
+    const subject = (document.getElementById('tSubject').value || '').trim() || 'General';
+    const accessType = document.getElementById('tAccessType').value;
+    const pricePkr = accessType === 'PAID' ? Math.max(50, Number(document.getElementById('tPricePkr').value) || 200) : 0;
+    const content = (document.getElementById('tContent').value || '').trim();
 
-  function saveTeacherPack() {
-    const editId = document.getElementById('editPackId').value;
-    const teacher = (document.getElementById('packTeacher').value || '').trim() || 'Verified Educator';
-    const title = (document.getElementById('packTitle').value || '').trim();
-    const subject = document.getElementById('packSubject').value;
-    const pricingType = document.getElementById('packPricingType').value;
-    const pricePkr = pricingType === 'PAID' ? Math.max(50, Number(document.getElementById('packPricePkr').value) || 199) : 0;
-    const priceUsd = pricingType === 'PAID' ? Math.max(1, Number(document.getElementById('packPriceUsd').value) || 2) : 0;
-    const content = (document.getElementById('packContent').value || '').trim();
-
-    if (!title || !content) return showToast('Please enter a pack title and notes content.');
+    if (!title || !content) return toast('Enter a title and notes content.');
 
     if (editId) {
-      const idx = state.marketplacePacks.findIndex(p => p.id === editId);
+      const idx = state.marketplacePacks.findIndex(x => x.id === editId);
       if (idx !== -1) {
-        state.marketplacePacks[idx] = {
-          ...state.marketplacePacks[idx],
-          teacher, title, subject, pricingType, pricePkr, priceUsd, content
-        };
-        showToast('Study pack updated in Marketplace!');
+        state.marketplacePacks[idx] = { ...state.marketplacePacks[idx], teacher, title, institute, subject, accessType, pricePkr, content };
+        toast('Notes updated!');
       }
     } else {
-      const newPack = {
-        id: 'pack-' + Date.now(),
-        teacher, title, subject, pricingType, pricePkr, priceUsd,
-        rating: '5.0 ★',
-        downloads: 1,
-        content
-      };
-      state.marketplacePacks.unshift(newPack);
-      state.purchasedPackIds.push(newPack.id);
-      awardXp(30);
-      showToast('New teacher study pack published (+30 XP)!');
+      const pack = { id: 'pack-' + Date.now(), teacher, institute, title, subject, accessType, pricePkr, content };
+      state.marketplacePacks.unshift(pack);
+      state.unlockedPackIds.push(pack.id);
+      toast('Teacher notes published!');
     }
-
-    saveState();
-    resetTeacherForm();
+    saveAppState();
+    clearTeacherEditor();
+    setHubTab('market');
     renderMarketplace();
   }
 
-  // Student Study Playlists
-  function getActivePlaylist() {
-    return state.playlists.find(p => p.id === state.activePlaylistId) || state.playlists[0];
-  }
-
-  function createPlaylist() {
-    const name = (document.getElementById('newPlaylistName').value || '').trim();
-    if (!name) return showToast('Enter a playlist name.');
+  // Playlists
+  function createNewPlaylist() {
+    const name = (document.getElementById('newPlaylistTitle').value || '').trim();
+    if (!name) return toast('Enter playlist title.');
     const pl = { id: 'pl-' + Date.now(), name, items: [] };
     state.playlists.unshift(pl);
     state.activePlaylistId = pl.id;
-    document.getElementById('newPlaylistName').value = '';
-    saveState();
-    renderPlaylistsView();
-    showToast(`Created playlist "${name}"`);
+    document.getElementById('newPlaylistTitle').value = '';
+    saveAppState();
+    renderPlaylists();
   }
 
-  function renderPlaylistsView() {
-    const active = getActivePlaylist();
-    document.getElementById('playlistSelectorList').innerHTML = state.playlists.map(pl => `
-      <button class="btn ${active && pl.id === active.id ? 'btn-primary' : 'btn-secondary'}" style="justify-content:space-between;" onclick="state.activePlaylistId='${pl.id}';saveState();renderPlaylistsView()">
-        <span>${escapeHtml(pl.name)}</span>
-        <span>${pl.items.length} items</span>
+  function renderPlaylists() {
+    const active = state.playlists.find(p => p.id === state.activePlaylistId) || state.playlists[0];
+    document.getElementById('playlistSidebarList').innerHTML = state.playlists.map(p => `
+      <button class="btn ${active && p.id === active.id ? 'btn-primary' : 'btn-secondary'}" style="justify-content:space-between;" onclick="state.activePlaylistId='${p.id}';saveAppState();renderPlaylists()">
+        <span>${esc(p.name)}</span>
+        <span>${p.items.length}</span>
       </button>
     `).join('');
 
-    const addSel = document.getElementById('addToPlaylistSelect');
-    const deckOpts = state.decks.map(d => `<option value="deck:${d.id}">Deck: ${escapeHtml(d.title)}</option>`);
-    const packOpts = state.marketplacePacks
-      .filter(p => p.pricingType === 'FREE' || state.purchasedPackIds.includes(p.id))
-      .map(p => `<option value="pack:${p.id}">Notes: ${escapeHtml(p.title)}</option>`);
-    addSel.innerHTML = [...deckOpts, ...packOpts].join('');
+    const picker = document.getElementById('playlistItemPicker');
+    picker.innerHTML = [
+      ...state.decks.map(d => `<option value="deck:${d.id}">Deck: ${esc(d.title)}</option>`),
+      ...state.marketplacePacks
+        .filter(p => p.accessType === 'FREE' || state.unlockedPackIds.includes(p.id))
+        .map(p => `<option value="pack:${p.id}">Pack: ${esc(p.title)}</option>`)
+    ].join('');
 
-    const container = document.getElementById('playlistItemsContainer');
-    if (!active) {
-      document.getElementById('activePlaylistTitle').textContent = 'No Playlist Selected';
-      container.innerHTML = '';
-      return;
-    }
-
-    const doneCount = active.items.filter(i => i.done).length;
-    const pct = active.items.length ? Math.round((doneCount / active.items.length) * 100) : 0;
-    document.getElementById('activePlaylistTitle').textContent = active.name;
-    document.getElementById('activePlaylistStats').textContent = `${active.items.length} items • ${pct}% completed`;
-
-    container.innerHTML = active.items.map((item, idx) => `
-      <div class="stat-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;color:var(--text);">
-          <input type="checkbox" ${item.done ? 'checked' : ''} onchange="togglePlaylistItemDone(${idx})" />
-          <span style="${item.done ? 'text-decoration:line-through;color:var(--muted);' : 'font-weight:600;'}">${escapeHtml(item.title)}</span>
+    if (!active) return;
+    document.getElementById('selectedPlaylistName').textContent = active.name;
+    document.getElementById('playlistItemsBox').innerHTML = active.items.map((item, idx) => `
+      <div class="tile" style="display:flex;justify-content:space-between;align-items:center;">
+        <label style="display:flex;align-items:center;gap:8px;margin:0;color:var(--text);cursor:pointer;">
+          <input type="checkbox" ${item.done ? 'checked' : ''} onchange="togglePlaylistItem(${idx})" />
+          <span style="${item.done ? 'text-decoration:line-through;color:var(--muted);' : 'font-weight:600;'}">${esc(item.title)}</span>
         </label>
-        <div style="display:flex;gap:4px;">
-          <button class="btn btn-secondary btn-sm" onclick="movePlaylistItem(${idx}, -1)">↑</button>
-          <button class="btn btn-secondary btn-sm" onclick="movePlaylistItem(${idx}, 1)">↓</button>
-          <button class="btn btn-secondary btn-sm" onclick="removePlaylistItem(${idx})">✕</button>
-        </div>
+        <button class="btn btn-secondary btn-sm" onclick="removePlaylistItem(${idx})">✕</button>
       </div>
-    `).join('') || '<p style="color:var(--muted);font-size:13px;">This playlist is empty. Add a deck or unlocked notes pack above.</p>';
+    `).join('') || '<p style="font-size:13px;color:var(--muted);">Add decks or notes above.</p>';
   }
 
-  function addSelectedItemToPlaylist() {
-    const active = getActivePlaylist();
-    const val = document.getElementById('addToPlaylistSelect').value;
+  function appendItemToPlaylist() {
+    const active = state.playlists.find(p => p.id === state.activePlaylistId) || state.playlists[0];
+    const val = document.getElementById('playlistItemPicker').value;
     if (!active || !val) return;
-    const [refType, refId] = val.split(':');
-    const title = refType === 'deck'
-      ? (state.decks.find(d => d.id === refId)?.title || 'Study Deck')
-      : (state.marketplacePacks.find(p => p.id === refId)?.title || 'Notes Pack');
-    active.items.push({ refType, refId, title, done: false });
-    saveState();
-    renderPlaylistsView();
-    showToast('Added to playlist');
+    const [type, id] = val.split(':');
+    const title = type === 'deck'
+      ? state.decks.find(d => d.id === id)?.title
+      : state.marketplacePacks.find(p => p.id === id)?.title;
+    active.items.push({ type, id, title: title || 'Study Item', done: false });
+    saveAppState();
+    renderPlaylists();
   }
 
-  function togglePlaylistItemDone(idx) {
-    const active = getActivePlaylist();
-    if (!active || !active.items[idx]) return;
+  function togglePlaylistItem(idx) {
+    const active = state.playlists.find(p => p.id === state.activePlaylistId) || state.playlists[0];
+    if (!active) return;
     active.items[idx].done = !active.items[idx].done;
-    if (active.items[idx].done) awardXp(10);
-    saveState();
-    renderPlaylistsView();
-  }
-
-  function movePlaylistItem(idx, delta) {
-    const active = getActivePlaylist();
-    const target = idx + delta;
-    if (!active || target < 0 || target >= active.items.length) return;
-    const [moved] = active.items.splice(idx, 1);
-    active.items.splice(target, 0, moved);
-    saveState();
-    renderPlaylistsView();
+    if (active.items[idx].done) {
+      state.xp += 10;
+      logActivity(`Completed playlist item "${active.items[idx].title}" (+10 XP)`);
+    }
+    saveAppState();
+    renderPlaylists();
   }
 
   function removePlaylistItem(idx) {
-    const active = getActivePlaylist();
+    const active = state.playlists.find(p => p.id === state.activePlaylistId) || state.playlists[0];
     if (!active) return;
     active.items.splice(idx, 1);
-    saveState();
-    renderPlaylistsView();
+    saveAppState();
+    renderPlaylists();
   }
 
-  function playCurrentPlaylist() {
-    const active = getActivePlaylist();
-    if (!active || !active.items.length) return showToast('Playlist has no items to play.');
-    const first = active.items.find(i => !i.done) || active.items[0];
-    if (first.refType === 'pack') {
-      importPackToDeck(first.refId);
-    } else {
-      switchView('lab');
-      document.getElementById('labDeckSelect').value = first.refId;
-      renderLabMode();
-      showToast(`Playing "${first.title}" from ${active.name}`);
-    }
+  function launchPlaylistInLab() {
+    const active = state.playlists.find(p => p.id === state.activePlaylistId) || state.playlists[0];
+    if (!active || !active.items.length) return toast('Playlist is empty.');
+    const next = active.items.find(i => !i.done) || active.items[0];
+    if (next.type === 'pack') studyPackInLab(next.id);
+    else openDeckInLab(next.id);
   }
 
-  // Multi-Gateway Checkout & Verification
-  function openCheckoutModal(item) {
-    pendingCheckoutItem = {
-      ...item,
-      orderRef: 'SP-' + Math.floor(100000 + Math.random() * 900000)
-    };
-    document.getElementById('checkoutItemTitle').textContent = pendingCheckoutItem.title;
-    document.getElementById('checkoutOrderRef').textContent = `Order Ref: ${pendingCheckoutItem.orderRef}`;
-    document.getElementById('checkoutAmountDisplay').textContent =
-      `PKR ${pendingCheckoutItem.amountPkr} ($${pendingCheckoutItem.amountUsd})`;
-    document.getElementById('paymentTidInput').value = '';
-    renderPaymentInstructions();
-    document.getElementById('checkoutModal').classList.add('open');
-  }
+  // Campus & University-Specific CGPA Calculator
+  function renderCampusAndCgpaView() {
+    document.getElementById('cgpaUniSelect').value = state.cgpaUni;
+    onUniversityChange();
 
-  function closeCheckoutModal() {
-    document.getElementById('checkoutModal').classList.remove('open');
-  }
+    document.getElementById('studentNameInput').value = state.studentProfile.name;
+    document.getElementById('studentRollInput').value = state.studentProfile.rollNo;
+    const instSel = document.getElementById('studentInstituteSelect');
+    instSel.innerHTML = state.institutes.map(i => `<option value="${i.id}">${esc(i.name)} (${i.level})</option>`).join('');
+    instSel.value = state.studentProfile.instituteId;
 
-  function renderPaymentInstructions() {
-    const method = document.getElementById('paymentMethodSelect').value;
-    const box = document.getElementById('paymentInstructionsBox');
-    const amt = pendingCheckoutItem ? `PKR ${pendingCheckoutItem.amountPkr} ($${pendingCheckoutItem.amountUsd})` : '';
-    const map = {
-      JAZZCASH: `<strong>JazzCash Transfer:</strong> Send <strong>${amt}</strong> to StudyPilot Merchant Wallet <strong>0300-5563853</strong> (Title: StudyPilot AI). Enter the 11-digit JazzCash TID below.`,
-      EASYPAISA: `<strong>EasyPaisa Transfer:</strong> Send <strong>${amt}</strong> to EasyPaisa Account <strong>0345-5563853</strong> (Title: StudyPilot AI). Enter your EasyPaisa TID below.`,
-      BANK_RAAST: `<strong>Bank / Raast IBAN:</strong> Transfer <strong>${amt}</strong> to <strong>PK36MEZN0001230109876543</strong> (Meezan / Raast). Enter bank reference number below.`,
-      CARD_STRIPE: `<strong>Card / International Payment:</strong> Select Card/Stripe checkout and paste your payment confirmation code or send receipt via WhatsApp to <strong>+${OWNER_WA}</strong>.`
-    };
-    box.innerHTML = map[method] || '';
-  }
-
-  function verifyAndCompletePayment() {
-    const tid = (document.getElementById('paymentTidInput').value || '').trim();
-    const contact = (document.getElementById('payerContactInput').value || '').trim() || 'Student Account';
-    if (tid.length < 4) {
-      return showToast('Please enter a valid Transaction ID / Reference (at least 4 characters).');
-    }
-
-    const method = document.getElementById('paymentMethodSelect').value;
-    const item = pendingCheckoutItem;
-    const receipt = {
-      orderRef: item.orderRef,
-      itemType: item.type,
-      packId: item.packId || null,
-      title: item.title,
-      amountPkr: item.amountPkr,
-      amountUsd: item.amountUsd,
-      method,
-      tid,
-      contact,
-      status: 'VERIFIED',
-      date: new Date().toLocaleString()
-    };
-
-    state.receipts.unshift(receipt);
-    if (item.type === 'pro') {
-      state.isPro = true;
-    } else if (item.type === 'pack' && item.packId) {
-      if (!state.purchasedPackIds.includes(item.packId)) state.purchasedPackIds.push(item.packId);
-      const pack = state.marketplacePacks.find(p => p.id === item.packId);
-      if (pack) pack.downloads += 1;
-    }
-
-    awardXp(50);
-    saveState();
-    closeCheckoutModal();
-    renderMarketplace();
-    renderReceipts();
-    showToast(`Payment verified (${item.orderRef})! Unlocked & +50 XP`);
-  }
-
-  function sendPaymentReceiptWhatsApp() {
-    const tid = (document.getElementById('paymentTidInput').value || '').trim() || 'PENDING-TID';
-    const contact = (document.getElementById('payerContactInput').value || '').trim() || 'N/A';
-    const method = document.getElementById('paymentMethodSelect').value;
-    const item = pendingCheckoutItem;
-    const msg = encodeURIComponent(
-      `StudyPilot Payment Receipt\nOrder Ref: ${item.orderRef}\nItem: ${item.title}\nAmount: PKR ${item.amountPkr} ($${item.amountUsd})\nMethod: ${method}\nTID: ${tid}\nBuyer: ${contact}`
-    );
-    window.open(`https://wa.me/${OWNER_WA}?text=${msg}`, '_blank');
-  }
-
-  function redeemPromoCode() {
-    const code = (document.getElementById('promoCodeInput').value || '').trim().toUpperCase();
-    if (code === 'PRO-DEMO-2026' || code === 'STUDYPILOTPRO') {
-      state.isPro = true;
-      state.receipts.unshift({
-        orderRef: 'PROMO-' + Math.floor(1000 + Math.random() * 9000),
-        itemType: 'pro',
-        title: 'StudyPilot Pro Scholar (Promo Code)',
-        amountPkr: 0,
-        amountUsd: 0,
-        method: 'PROMO_CODE',
-        tid: code,
-        contact: 'Promo Redeemed',
-        status: 'VERIFIED',
-        date: new Date().toLocaleString()
-      });
-      saveState();
-      renderReceipts();
-      showToast('Pro Scholar activated!');
-    } else {
-      showToast('Invalid code. Try PRO-DEMO-2026.');
-    }
-  }
-
-  function renderReceipts() {
-    const el = document.getElementById('receiptsList');
-    if (!state.receipts.length) {
-      el.innerHTML = '<p style="color:var(--muted);">No transactions yet.</p>';
-      return;
-    }
-    el.innerHTML = state.receipts.map(r => `
-      <div class="stat-box">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <strong>${escapeHtml(r.title)}</strong>
-          <span class="badge badge-ok">${escapeHtml(r.status)}</span>
+    document.getElementById('instCountBadge').textContent = `${state.institutes.length} Institutes`;
+    document.getElementById('jauharabadInstList').innerHTML = state.institutes.map(i => `
+      <div class="tile" style="padding:10px 12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <strong style="font-size:13px;">${esc(i.name)}</strong>
+          <span class="badge ${i.level === 'University' ? 'badge-blue' : i.level === 'College' ? 'badge-green' : 'badge-amber'}">${esc(i.level)}</span>
         </div>
-        <div style="color:var(--muted);margin-top:4px;">
-          Ref: <strong>${escapeHtml(r.orderRef)}</strong> • TID: <strong>${escapeHtml(r.tid)}</strong> • ${escapeHtml(r.method)}
-        </div>
-        <div style="margin-top:4px;">Amount: <strong>PKR ${r.amountPkr} ($${r.amountUsd})</strong> • ${escapeHtml(r.date)}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px;">${esc(i.sector)}</div>
       </div>
     `).join('');
   }
 
-  // Rewarded Ad & Monetization Settings
-  function openRewardedAdModal() {
-    document.getElementById('rewardedAdModal').classList.add('open');
-    const btn = document.getElementById('claimAdRewardBtn');
-    const countdown = document.getElementById('adCountdownText');
-    btn.disabled = true;
-    let sec = 3;
-    countdown.textContent = `Reward ready in ${sec}s...`;
-    clearInterval(adTimer);
-    adTimer = setInterval(() => {
-      sec -= 1;
-      if (sec <= 0) {
-        clearInterval(adTimer);
-        countdown.textContent = 'Sponsor highlight complete! Claim your +2 AI Credits.';
-        btn.disabled = false;
-      } else {
-        countdown.textContent = `Reward ready in ${sec}s...`;
-      }
-    }, 1000);
+  function onUniversityChange() {
+    state.cgpaUni = document.getElementById('cgpaUniSelect').value;
+    const rule = UNIVERSITY_CGPA_RULES[state.cgpaUni] || UNIVERSITY_CGPA_RULES.UE_JBD;
+    document.getElementById('uniScaleBadge').textContent = `${rule.maxScale.toFixed(2)} Scale`;
+    document.getElementById('uniCriteriaBanner').innerHTML = `<strong>${esc(rule.name)} Criteria:</strong> ${esc(rule.criteriaNote)}`;
+    renderCgpaCourseRows();
+    computeUniversityCgpa();
+    saveAppState();
   }
 
-  function closeRewardedAdModal() {
-    clearInterval(adTimer);
-    document.getElementById('rewardedAdModal').classList.remove('open');
+  function renderCgpaCourseRows() {
+    const rule = UNIVERSITY_CGPA_RULES[state.cgpaUni] || UNIVERSITY_CGPA_RULES.UE_JBD;
+    document.getElementById('cgpaCoursesContainer').innerHTML = state.cgpaCourses.map((c, idx) => {
+      const mapped = rule.mapPercentToGp(Number(c.marks) || 0);
+      return `
+        <div class="grid-4" style="align-items:center;">
+          <input type="text" value="${esc(c.name)}" placeholder="Subject Name" onchange="state.cgpaCourses[${idx}].name=this.value;saveAppState()" />
+          <input type="number" min="1" max="6" step="0.5" value="${c.credits}" placeholder="Credit Hrs" onchange="state.cgpaCourses[${idx}].credits=parseFloat(this.value)||0;computeUniversityCgpa()" />
+          <input type="number" min="0" max="100" value="${c.marks}" placeholder="Marks %" oninput="state.cgpaCourses[${idx}].marks=parseFloat(this.value)||0;renderCgpaCourseRows();computeUniversityCgpa()" />
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span class="badge badge-blue">Grade ${mapped.letter} (${mapped.gp.toFixed(2)})</span>
+            <button class="btn btn-secondary btn-sm" onclick="state.cgpaCourses.splice(${idx},1);renderCgpaCourseRows();computeUniversityCgpa()">✕</button>
+          </div>
+        </div>
+      `;
+    }).join('');
   }
 
-  function claimRewardedAdCredits() {
-    state.dailyLimit += 2;
-    awardXp(15);
-    saveState();
-    closeRewardedAdModal();
-    showToast('+2 Bonus AI Credits added for today!');
+  function addCgpaCourseRow() {
+    state.cgpaCourses.push({ name: `Course ${state.cgpaCourses.length + 1}`, credits: 3, marks: 78 });
+    renderCgpaCourseRows();
+    computeUniversityCgpa();
   }
 
-  function hydrateMonetizationInputs() {
-    document.getElementById('sponsorTitleInput').value = state.monetization.sponsorTitle;
-    document.getElementById('sponsorCtaInput').value = state.monetization.sponsorCta;
-    document.getElementById('sponsorUrlInput').value = state.monetization.sponsorUrl;
-    document.getElementById('adsenseClientInput').value = state.monetization.adsenseClient;
+  function computeUniversityCgpa() {
+    const rule = UNIVERSITY_CGPA_RULES[state.cgpaUni] || UNIVERSITY_CGPA_RULES.UE_JBD;
+    let semPts = 0;
+    let semCredits = 0;
+    state.cgpaCourses.forEach(c => {
+      const cr = Number(c.credits) || 0;
+      const { gp } = rule.mapPercentToGp(Number(c.marks) || 0);
+      semPts += cr * gp;
+      semCredits += cr;
+    });
+
+    const sgpa = semCredits > 0 ? semPts / semCredits : 0;
+    const prevCgpa = parseFloat(document.getElementById('prevCgpaInput')?.value);
+    const prevCr = parseFloat(document.getElementById('prevCreditsInput')?.value);
+
+    let cgpaText = `Semester Credits: ${semCredits}`;
+    if (!isNaN(prevCgpa) && !isNaN(prevCr) && prevCr > 0) {
+      const totalCr = prevCr + semCredits;
+      const cumCgpa = ((prevCgpa * prevCr) + semPts) / totalCr;
+      cgpaText = `Cumulative CGPA: ${cumCgpa.toFixed(2)} / 4.00 (${totalCr} total credits)`;
+    }
+
+    document.getElementById('cgpaOutputMain').textContent = `SGPA: ${sgpa.toFixed(2)} / ${rule.maxScale.toFixed(2)}`;
+    document.getElementById('cgpaOutputSub').textContent = cgpaText;
+    saveAppState();
   }
 
-  function saveMonetizationSettings() {
-    state.monetization.sponsorTitle = (document.getElementById('sponsorTitleInput').value || '').trim() || 'StudyPilot Exam Prep Bundle';
-    state.monetization.sponsorCta = (document.getElementById('sponsorCtaInput').value || '').trim() || 'Get Past Papers & Mock Tests';
-    state.monetization.sponsorUrl = (document.getElementById('sponsorUrlInput').value || '').trim() || 'https://chmsafwan64.github.io/StudyPilot/';
-    state.monetization.adsenseClient = (document.getElementById('adsenseClientInput').value || '').trim();
-    saveState();
-    showToast('Monetization settings saved');
+  function saveStudentProfile() {
+    state.studentProfile.name = (document.getElementById('studentNameInput').value || '').trim() || 'Student';
+    state.studentProfile.rollNo = (document.getElementById('studentRollInput').value || '').trim();
+    state.studentProfile.instituteId = document.getElementById('studentInstituteSelect').value;
+    saveAppState();
+    toast('Student Identity Badge updated!');
   }
 
-  function toggleSponsorBannerPreview() {
-    state.monetization.showBanner = !state.monetization.showBanner;
-    saveState();
-    showToast(state.monetization.showBanner ? 'Sponsor banner visible' : 'Sponsor banner hidden');
+  function registerNewInstitute() {
+    const name = (document.getElementById('newInstName').value || '').trim();
+    const level = document.getElementById('newInstLevel').value;
+    const sector = (document.getElementById('newInstSector').value || '').trim() || 'Jauharabad, Khushab';
+    if (!name) return toast('Enter institute name.');
+    const inst = { id: 'inst-' + Date.now(), name, level, sector, verified: true };
+    state.institutes.unshift(inst);
+    state.studentProfile.instituteId = inst.id;
+    document.getElementById('newInstName').value = '';
+    document.getElementById('newInstSector').value = '';
+    saveAppState();
+    renderCampusAndCgpaView();
+    toast('Institute registered in Jauharabad directory!');
   }
 
-  // File Import & PWA OS Handlers
-  function handleFileUpload(event) {
-    const file = event.target.files && event.target.files[0];
+  // Parental Control & Kid Performance Portal
+  function renderParentView() {
+    document.getElementById('studentLinkCodeDisplay').value = state.studentProfile.linkCode;
+    document.getElementById('pRequireApprovalChk').checked = !!state.parentControls.requirePurchaseApproval;
+    document.getElementById('pDailyGoalInput').value = state.parentControls.dailyGoal || 3;
+  }
+
+  function unlockParentDashboard() {
+    const pin = (document.getElementById('parentPinInput').value || '').trim();
+    if (pin !== state.parentControls.pin) {
+      return toast('Incorrect Parent PIN (default is 1234).');
+    }
+    document.getElementById('parentStatusBadge').textContent = 'Parent Active';
+    document.getElementById('parentStatusBadge').className = 'badge badge-green';
+    document.getElementById('parentDashboardContent').style.display = 'block';
+
+    const acc = state.quizTotal ? Math.round((state.quizCorrect / state.quizTotal) * 100) : 100;
+    const activePl = state.playlists[0];
+    const doneItems = activePl ? activePl.items.filter(i => i.done).length : 0;
+    const plPct = activePl && activePl.items.length ? Math.round((doneItems / activePl.items.length) * 100) : 0;
+
+    document.getElementById('pStatXp').textContent = `${state.xp} XP`;
+    document.getElementById('pStatAccuracy').textContent = `${acc}%`;
+    document.getElementById('pStatDecks').textContent = `${state.decks.length}`;
+    document.getElementById('pStatPlaylist').textContent = `${plPct}%`;
+
+    document.getElementById('parentActivityFeed').innerHTML = state.activityLog
+      .map(item => `<div style="padding:6px 8px;background:#fff;border-radius:8px;border:1px solid var(--border);">${esc(item)}</div>`)
+      .join('');
+    toast('Parent Performance Dashboard unlocked.');
+  }
+
+  function saveParentControls() {
+    state.parentControls.requirePurchaseApproval = document.getElementById('pRequireApprovalChk').checked;
+    state.parentControls.dailyGoal = Math.max(1, Number(document.getElementById('pDailyGoalInput').value) || 3);
+    saveAppState();
+    toast('Parental control rules saved.');
+  }
+
+  function updateParentPin() {
+    const np = (document.getElementById('newParentPinInput').value || '').trim();
+    if (np.length < 4) return toast('Enter at least 4 characters for Parent PIN.');
+    state.parentControls.pin = np;
+    document.getElementById('newParentPinInput').value = '';
+    saveAppState();
+    toast('Parent PIN updated.');
+  }
+
+  // Unified Automatic Payment & Engaging Plans Modal
+  function openPaymentPlansModal(singlePackOption) {
+    activeSinglePackOption = singlePackOption;
+    const slot = document.getElementById('singlePackPlanSlot');
+
+    if (singlePackOption) {
+      document.getElementById('modalCheckoutHeading').textContent = 'Unlock Paid Study Notes or Upgrade';
+      slot.style.display = 'block';
+      slot.innerHTML = `
+        <div class="plan-card selected" id="plan-single" onclick="selectPlanOption('single', ${JSON.stringify(singlePackOption.title)}, ${singlePackOption.pricePkr}, ${singlePackOption.priceUsd})">
+          <span class="plan-ribbon">ONE-TIME UNLOCK</span>
+          <div style="font-size:12px;font-weight:700;color:var(--success);">SINGLE STUDY PACK</div>
+          <div style="font-size:16px;font-weight:800;margin:2px 0;">${esc(singlePackOption.title)} — PKR ${singlePackOption.pricePkr}</div>
+          <div style="font-size:12px;color:var(--muted);">Or choose Pro Scholar / Semester Pass below for full platform access.</div>
+        </div>
+      `;
+      selectPlanOption('single', singlePackOption.title, singlePackOption.pricePkr, singlePackOption.priceUsd);
+    } else {
+      document.getElementById('modalCheckoutHeading').textContent = 'Choose Your StudyPilot Plan';
+      slot.style.display = 'none';
+      selectPlanOption('pro', 'Pro Scholar (Monthly)', 499, 5);
+    }
+
+    updateCheckoutInstructions();
+    document.getElementById('paymentPlansModal').classList.add('open');
+  }
+
+  function closePaymentPlansModal() {
+    document.getElementById('paymentPlansModal').classList.remove('open');
+  }
+
+  function selectPlanOption(id, title, pricePkr, priceUsd) {
+    document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('selected'));
+    const el = document.getElementById('plan-' + id);
+    if (el) el.classList.add('selected');
+
+    selectedCheckoutOption = {
+      kind: id === 'single' ? 'pack' : 'plan',
+      planId: id,
+      packId: activeSinglePackOption?.packId || null,
+      title,
+      pricePkr,
+      priceUsd
+    };
+    document.getElementById('checkoutSelectedSummary').value = `${title} — PKR ${pricePkr} ($${priceUsd})`;
+  }
+
+  function updateCheckoutInstructions() {
+    const method = document.getElementById('checkoutMethodSelect').value;
+    const box = document.getElementById('checkoutWalletDetails');
+    const c = state.ownerConfig;
+    if (method === 'JAZZCASH') {
+      box.innerHTML = `Send <strong>PKR ${selectedCheckoutOption.pricePkr}</strong> to JazzCash: <strong>${esc(c.jazzcash)}</strong>, then paste your TID below.`;
+    } else if (method === 'EASYPAISA') {
+      box.innerHTML = `Send <strong>PKR ${selectedCheckoutOption.pricePkr}</strong> to EasyPaisa: <strong>${esc(c.easypaisa)}</strong>, then paste your TID below.`;
+    } else if (method === 'BANK') {
+      box.innerHTML = `Transfer <strong>PKR ${selectedCheckoutOption.pricePkr}</strong> to Bank / Raast: <strong>${esc(c.bankIban)}</strong>, then enter reference ID.`;
+    } else {
+      box.innerHTML = `International Card / Stripe ($${selectedCheckoutOption.priceUsd}): Tap <strong>Send Receipt on WhatsApp</strong> to receive an instant card payment link.`;
+    }
+  }
+
+  function submitPaymentForCheckIn() {
+    const buyer = (document.getElementById('checkoutBuyerInput').value || '').trim();
+    const tid = (document.getElementById('checkoutTidInput').value || '').trim();
+    if (!buyer || tid.length < 4) return toast('Enter your name/number and valid Transaction ID.');
+
+    const record = {
+      ref: 'SP-' + Math.floor(100000 + Math.random() * 900000),
+      kind: selectedCheckoutOption.kind,
+      planId: selectedCheckoutOption.planId,
+      packId: selectedCheckoutOption.packId,
+      title: selectedCheckoutOption.title,
+      pricePkr: selectedCheckoutOption.pricePkr,
+      method: document.getElementById('checkoutMethodSelect').value,
+      buyer,
+      tid,
+      status: 'PENDING',
+      createdAt: new Date().toLocaleString()
+    };
+    state.payments.unshift(record);
+    logActivity(`Submitted payment ${record.ref} (${record.title}) for verification`);
+    saveAppState();
+    closePaymentPlansModal();
+    toast(`Payment ${record.ref} submitted! Send WhatsApp receipt for instant activation.`);
+  }
+
+  function sendCheckoutWhatsApp() {
+    const buyer = (document.getElementById('checkoutBuyerInput').value || '').trim() || state.studentProfile.name;
+    const tid = (document.getElementById('checkoutTidInput').value || '').trim() || 'PENDING';
+    const method = document.getElementById('checkoutMethodSelect').value;
+    const msg = encodeURIComponent(
+      `Assalam-o-Alaikum StudyPilot!\nItem: ${selectedCheckoutOption.title}\nAmount: PKR ${selectedCheckoutOption.pricePkr}\nMethod: ${method}\nTID: ${tid}\nStudent: ${buyer}`
+    );
+    window.open(`https://wa.me/${OWNER_IDENTITY.whatsappDigits}?text=${msg}`, '_blank');
+  }
+
+  // Owner Command Console
+  function renderOwnerConsole() {
+    if (!isOwnerSessionActive) return;
+    const pending = state.payments.filter(p => p.status === 'PENDING');
+    const approvedTotal = state.payments
+      .filter(p => p.status === 'APPROVED')
+      .reduce((sum, p) => sum + (Number(p.pricePkr) || 0), 0);
+
+    document.getElementById('oPendingCount').textContent = pending.length;
+    document.getElementById('oRevenueTotal').textContent = `PKR ${approvedTotal}`;
+    document.getElementById('oPackCount').textContent = state.marketplacePacks.length;
+    document.getElementById('oCampusCount').textContent = state.institutes.length;
+
+    document.getElementById('oJazzCash').value = state.ownerConfig.jazzcash;
+    document.getElementById('oEasyPaisa').value = state.ownerConfig.easypaisa;
+    document.getElementById('oBankIban').value = state.ownerConfig.bankIban;
+    document.getElementById('oGlobalNotice').value = state.ownerConfig.globalNotice || '';
+
+    document.getElementById('ownerPaymentsList').innerHTML = state.payments.map((p, idx) => `
+      <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px;font-size:13px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>${esc(p.title)}</strong>
+          <span class="badge ${p.status === 'APPROVED' ? 'badge-green' : p.status === 'REJECTED' ? 'badge-amber' : 'badge-blue'}">${p.status}</span>
+        </div>
+        <div style="color:var(--muted);margin:4px 0;">Ref: ${esc(p.ref)} • TID: <strong>${esc(p.tid)}</strong> • ${esc(p.method)} (PKR ${p.pricePkr})</div>
+        <div style="font-size:12px;margin-bottom:6px;">Buyer: ${esc(p.buyer)}</div>
+        ${p.status === 'PENDING' ? `
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-success btn-sm" onclick="approveOwnerPayment(${idx})">Approve & Unlock</button>
+            <button class="btn btn-danger btn-sm" onclick="rejectOwnerPayment(${idx})">Reject</button>
+          </div>
+        ` : ''}
+      </div>
+    `).join('') || '<p style="font-size:13px;color:var(--muted);">No payment submissions yet.</p>';
+  }
+
+  function approveOwnerPayment(idx) {
+    const p = state.payments[idx];
+    if (!p) return;
+    p.status = 'APPROVED';
+    if (p.kind === 'plan') {
+      state.planTier = p.planId.toUpperCase();
+    } else if (p.kind === 'pack' && p.packId && !state.unlockedPackIds.includes(p.packId)) {
+      state.unlockedPackIds.push(p.packId);
+    }
+    saveAppState();
+    renderOwnerConsole();
+    toast(`Approved ${p.ref} and unlocked user access.`);
+  }
+
+  function rejectOwnerPayment(idx) {
+    if (!state.payments[idx]) return;
+    state.payments[idx].status = 'REJECTED';
+    saveAppState();
+    renderOwnerConsole();
+    toast('Payment rejected.');
+  }
+
+  function saveOwnerConfig() {
+    state.ownerConfig.jazzcash = document.getElementById('oJazzCash').value.trim() || state.ownerConfig.jazzcash;
+    state.ownerConfig.easypaisa = document.getElementById('oEasyPaisa').value.trim() || state.ownerConfig.easypaisa;
+    state.ownerConfig.bankIban = document.getElementById('oBankIban').value.trim() || state.ownerConfig.bankIban;
+    state.ownerConfig.globalNotice = document.getElementById('oGlobalNotice').value.trim();
+
+    const newPin = (document.getElementById('oNewPin').value || '').trim();
+    if (newPin.length >= 4) {
+      state.ownerPin = newPin;
+      document.getElementById('oNewPin').value = '';
+    }
+    saveAppState();
+    toast('Owner settings saved.');
+  }
+
+  // File Import & Helpers
+  function importLocalFile(event) {
+    const file = event.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = e => {
-      const content = String(e.target.result || '');
-      document.getElementById('writerTopic').value = file.name.replace(/\.[^/.]+$/, '');
-      document.getElementById('writerSource').value = content;
-      switchView('writer');
-      showToast(`Imported ${file.name}`);
+    reader.onload = (e) => {
+      document.getElementById('homePromptInput').value = String(e.target.result || '');
+      switchView('home');
+      toast(`Loaded "${file.name}"`);
     };
     reader.readAsText(file);
   }
 
-  function copyText(str) {
-    navigator.clipboard?.writeText(str);
-    showToast('Copied to clipboard');
-  }
-
-  function escapeHtml(s) {
-    return String(s || '')
+  function esc(str) {
+    return String(str || '')
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
   }
 
-  function initPwaHandlers() {
-    // Shortcut & Share Target query params
+  // Boot & PWA Service Worker
+  (function boot() {
+    syncGlobalChrome();
+    renderRecentDecks();
+    renderCampusAndCgpaView();
+
     const params = new URLSearchParams(window.location.search);
-    const tab = params.get('tab');
-    const action = params.get('action');
-    const sharedText = params.get('text') || params.get('title') || '';
-    if (sharedText) {
-      document.getElementById('writerSource').value = sharedText;
-      switchView('writer');
-    } else if (action === 'new-note') {
-      switchView('writer');
-    } else if (tab && VIEW_META[tab]) {
-      switchView(tab);
+    if (params.get('owner') === '1') openStealthOwnerModal();
+    if (params.get('tab') && VIEW_TITLES[params.get('tab')] && params.get('tab') !== 'owner') {
+      switchView(params.get('tab'));
     }
 
-    // File Handler API (launchQueue)
-    if ('launchQueue' in window && window.launchQueue) {
-      window.launchQueue.setConsumer(async (launchParams) => {
-        if (!launchParams.files || !launchParams.files.length) return;
-        const file = await launchParams.files[0].getFile();
-        const text = await file.text();
-        document.getElementById('writerTopic').value = file.name.replace(/\.[^/.]+$/, '');
-        document.getElementById('writerSource').value = text;
-        switchView('writer');
-        showToast(`Opened file: ${file.name}`);
-      });
-    }
-
-    // Service Worker registration + Background/Periodic Sync
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', async () => {
-        try {
-          const reg = await navigator.serviceWorker.register('/StudyPilot/sw.js', { scope: '/StudyPilot/' });
-          if ('sync' in reg) {
-            await reg.sync.register('sync-study-decks').catch(() => {});
-          }
-          if ('periodicSync' in reg && navigator.permissions) {
-            const status = await navigator.permissions.query({ name: 'periodic-background-sync' }).catch(() => null);
-            if (status && status.state === 'granted') {
-              await reg.periodicSync.register('daily-study-reminder', { minInterval: 24 * 60 * 60 * 1000 }).catch(() => {});
-            }
-          }
-        } catch (err) {
-          console.warn('SW registration:', err);
-        }
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/StudyPilot/sw.js', { scope: '/StudyPilot/' }).catch(() => {});
       });
     }
-  }
-
-  // Boot
-  updateShellUI();
-  renderMarketplace();
-  renderPlaylistsView();
-  renderReceipts();
-  renderGpaRows();
-  renderFormulas();
-  initPwaHandlers();
+  })();
 </script>
 </body>
 </html>

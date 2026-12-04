@@ -12,7 +12,7 @@
     "standalone",
     "minimal-ui"
   ],
-  "orientation": "portrait",
+  "orientation": "any",
   "lang": "en",
   "dir": "ltr",
   "background_color": "#ffffff",
@@ -36,6 +36,12 @@
       "url": "url"
     }
   },
+  "protocol_handlers": [
+    {
+      "protocol": "web+studypilot",
+      "url": "/StudyPilot/index.html?study=%s"
+    }
+  ],
   "file_handlers": [
     {
       "action": "/StudyPilot/index.html",
@@ -46,41 +52,82 @@
       }
     }
   ],
+  "widgets": [
+    {
+      "name": "Daily Study Streak",
+      "short_name": "Study Streak",
+      "description": "Quick glance at your daily XP, streak, and due flashcards.",
+      "tag": "studypilot-streak-widget",
+      "template": "studypilot-widget-template",
+      "ms_ac_template": "/StudyPilot/widget-template.json",
+      "data": "/StudyPilot/manifest.json",
+      "type": "application/json",
+      "screenshots": [
+        {
+          "src": "/StudyPilot/icon-512.png",
+          "sizes": "1024x1024",
+          "label": "StudyPilot Daily Streak Widget"
+        }
+      ],
+      "icons": [
+        {
+          "src": "/StudyPilot/icon-512.png",
+          "sizes": "1024x1024"
+        }
+      ]
+    }
+  ],
   "shortcuts": [
     {
       "name": "AI Note Writer",
       "short_name": "Write Notes",
       "description": "Generate structured study notes from any topic",
       "url": "/StudyPilot/index.html?tab=writer",
-      "icons": [{ "src": "/StudyPilot/icon-512.png", "sizes": "512x512" }]
+      "icons": [{ "src": "/StudyPilot/icon-512.png", "sizes": "1024x1024", "type": "image/png" }]
     },
     {
       "name": "Notes Checker",
       "short_name": "Check Notes",
       "description": "Audit notes, PDFs, or photos for mistakes",
       "url": "/StudyPilot/index.html?tab=checker",
-      "icons": [{ "src": "/StudyPilot/icon-512.png", "sizes": "512x512" }]
+      "icons": [{ "src": "/StudyPilot/icon-512.png", "sizes": "1024x1024", "type": "image/png" }]
     },
     {
       "name": "MCQ & Study Lab",
       "short_name": "Study Lab",
       "description": "Practice flashcards, quizzes, mind maps, and podcast mode",
       "url": "/StudyPilot/index.html?tab=lab",
-      "icons": [{ "src": "/StudyPilot/icon-512.png", "sizes": "512x512" }]
+      "icons": [{ "src": "/StudyPilot/icon-512.png", "sizes": "1024x1024", "type": "image/png" }]
     }
   ],
   "icons": [
     {
       "src": "/StudyPilot/icon-512.png",
-      "sizes": "512x512",
+      "sizes": "1024x1024",
       "type": "image/png",
       "purpose": "any"
     },
     {
       "src": "/StudyPilot/icon-512.png",
-      "sizes": "512x512",
+      "sizes": "1024x1024",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/StudyPilot/icon-512.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "StudyPilot AI Mobile Study Workspace"
+    },
+    {
+      "src": "/StudyPilot/icon-512.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "StudyPilot AI Desktop Study Dashboard"
     }
   ]
 }

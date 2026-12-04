@@ -1,4 +1,4 @@
-const CACHE_NAME = 'studypilot-v2';
+const CACHE_NAME = 'studypilot-v3';
 const OFFLINE_URL = '/StudyPilot/index.html';
 const ASSETS = [
   '/StudyPilot/',
@@ -23,7 +23,6 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-/* Offline Support */
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
@@ -40,21 +39,18 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-/* Background Sync */
 self.addEventListener('sync', (event) => {
   if (event.tag === 'sync-study-decks') {
     event.waitUntil(Promise.resolve());
   }
 });
 
-/* Periodic Sync */
 self.addEventListener('periodicsync', (event) => {
   if (event.tag === 'daily-study-reminder') {
     event.waitUntil(Promise.resolve());
   }
 });
 
-/* Push Notifications */
 self.addEventListener('push', (event) => {
   const data = event.data ? event.data.text() : 'Time for your daily StudyPilot review!';
   event.waitUntil(
